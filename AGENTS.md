@@ -303,6 +303,35 @@ Follow the conventions in
 - [@.claude/skills/git-commit/SKILL.md](.claude/skills/git-commit/SKILL.md)
 
 
+## Session Workflow
+
+Use the [`session-workflow`](.claude/skills/session-workflow/SKILL.md) skill when
+starting or resuming a feature, fix or task with 3 or more steps, open questions
+or a risk of breaking changes or bugs. Skip it for small, unambiguous changes.
+It keeps the session state in `.tmp/session-workflows/` (never committed), so any
+agent can resume the work, and requires an approved plan before writing code.
+
+
+## Agent Skills
+
+Use the applicable skill under `.claude/skills/`:
+
+- [`add-command`](.claude/skills/add-command/SKILL.md): adding a `pbreporter`
+  subcommand.
+- [`configuration-conventions`](.claude/skills/configuration-conventions/SKILL.md):
+  adding a CLI option, environment variable or YAML key.
+- [`dotnet-code-health`](.claude/skills/dotnet-code-health/SKILL.md): build
+  errors, warnings, analyzer findings and dead code.
+- [`dotnet-nuget-manager`](.claude/skills/dotnet-nuget-manager/SKILL.md): NuGet
+  packages and local tools.
+- [`dotnet-vulnerabilities-manager`](.claude/skills/dotnet-vulnerabilities-manager/SKILL.md):
+  vulnerable NuGet dependencies.
+- [`git-commit`](.claude/skills/git-commit/SKILL.md): commits and commit
+  messages.
+- [`session-workflow`](.claude/skills/session-workflow/SKILL.md): planning,
+  resuming and tracking multi-step work.
+
+
 ## Code Style
 
 Code formatting conventions are enforced by `.editorconfig` (UTF-8, 4-space indentation, CRLF, `final_newline`; 2-space indentation for JSON/YAML/XML).

@@ -49,7 +49,7 @@ In general the pattern mostly looks like this:
   │       │
   │       └─⫸ Commit Scope: *
   │
-  └─⫸ Commit Type: feat|fix|docs|style|refactor|perf|build|test|ci|chore|merge|revert
+  └─⫸ Commit Type: feat|fix|docs|style|refactor|perf|build|test|ci|chore|merge|revert|ai
 ```
 
 Real world examples can look like this:
@@ -75,6 +75,7 @@ feat(blog): add comment section
 - `test:` Adding missing tests or correcting existing tests;
 - `ci:` Changes to our CI configuration files and scripts (example scopes: Travis, Circle, BrowserStack, SauceLabs);
 - `chore:` Other changes that don't modify src or test files;
+- `ai`: Changes to AI tooling: skills, agent instructions (AGENTS.md, CLAUDE.md), prompts, harness config;
 - `merge:` Merge a branch into another branch;
 - `revert:` Reverts a previous commit;
 

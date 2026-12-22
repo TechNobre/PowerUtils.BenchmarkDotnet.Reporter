@@ -22,7 +22,8 @@ module.exports = {
         { "type": "refactor", "release": "patch" },
         { "type": "perf", "release": "patch" },
         { "type": "feat", "release": "minor" },
-        { "type": "fix", "release": "patch" }
+        { "type": "fix", "release": "patch" },
+        { "type": "ai", "release": false }
       ],
       "parserOpts": {
         "noteKeywords": ["BREAKING CHANGE", "BREAKING CHANGES"]
@@ -40,7 +41,8 @@ module.exports = {
           { "type": "build", "section": "Bumps", "hidden": false },
           { "type": "chore", "hidden": true },
           { "type": "style", "hidden": true },
-          { "type": "test", "hidden": true }
+          { "type": "test", "hidden": true },
+          { "type": "ai", "hidden": true }
         ]
       },
       "parserOpts": {
