@@ -109,6 +109,43 @@ public sealed class ReadJsonBenchmarkReportsTests : IDisposable
         act.Benchmarks.Should().BeNull();
     }
 
+    [Theory]
+    [InlineData("TotalOperations")]
+    [InlineData("BytesAllocatedPerOperation")]
+    [InlineData("Operations")]
+    public void When_Counter_Exceeds_Int_MaxValue_Should_Read_The_Value(string counter)
+    {
+        // Arrange
+        var filePath = Path.Combine(_tempDirectory, $"{Guid.NewGuid()}{BenchmarkReportLoader.REPORT_FILE_ENDS}");
+        File.WriteAllText(
+            filePath,
+            $$"""
+            {
+                "Benchmarks":[
+                    {
+                        "Memory":{ "{{counter}}":3000000000 },
+                        "Measurements":[ { "{{counter}}":3000000000 } ]
+                    }
+                ]
+            }
+            """);
+
+
+        // Act
+        var act = BenchmarkReportLoader.ReadJsonBenchmarkReports(filePath).Single();
+
+
+        // Assert
+        var benchmark = act.Benchmarks!.Single();
+        var value = counter switch
+        {
+            "TotalOperations" => (long?)benchmark.Memory!.TotalOperations,
+            "BytesAllocatedPerOperation" => benchmark.Memory!.BytesAllocatedPerOperation,
+            _ => benchmark.Measurements!.Single().Operations
+        };
+        value.Should().Be(3_000_000_000L);
+    }
+
     [Fact]
     public void Each_BenchmarkRecord_Should_Have_Header_Populated()
     {

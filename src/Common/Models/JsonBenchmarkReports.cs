@@ -122,8 +122,8 @@ public sealed class BenchmarkReport
         public int Gen0Collections { get; set; }
         public int Gen1Collections { get; set; }
         public int Gen2Collections { get; set; }
-        public int TotalOperations { get; set; }
-        public int BytesAllocatedPerOperation { get; set; }
+        public long TotalOperations { get; set; }
+        public long BytesAllocatedPerOperation { get; set; }
     }
 
     public sealed class MeasurementRecord
@@ -132,7 +132,7 @@ public sealed class BenchmarkReport
         public string? IterationStage { get; set; }
         public int LaunchIndex { get; set; }
         public int IterationIndex { get; set; }
-        public int Operations { get; set; }
+        public long Operations { get; set; }
         public decimal Nanoseconds { get; set; }
     }
 
