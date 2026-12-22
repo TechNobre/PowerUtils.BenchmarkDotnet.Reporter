@@ -108,11 +108,11 @@ jobs:
         dotnet tool update dotnet-sonarscanner --tool-path ./.sonar/scanner
 
     - name: "Run Stryker"
+      working-directory: ${{ env.TEST_PROJECT_PATH }}
       env:
         STRYKER_API_KEY: ${{ secrets.STRYKER_API_KEY }}
       run: |
         dotnet stryker \
-          -tp ${{ env.TEST_PROJECT_PATH }} \
           -p ${{ env.PROJECT_FILE }} \
           --test-runner mtp \
           --reporter json \
