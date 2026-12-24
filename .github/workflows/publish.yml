@@ -25,6 +25,7 @@ jobs:
   deploy-nuget:
     name: "Deploy nuget"
     runs-on: 'ubuntu-latest'
+    timeout-minutes: 10
     permissions:
       contents: read
 
