@@ -11,12 +11,16 @@ on:
 env:
   PACKAGE_PATH: ./src/**/*.nupkg
   NUGET_SERVER: https://api.nuget.org/v3/index.json
+  NUGET_USER: 'TechNobre' # Public nuget.org profile name
 
 
 permissions: {}
 
+# One group per workflow and ref. GitHub keeps only one pending run per group, so when
+# Release and Publish shared a group, a new Release could cancel a pending Publish.
+# Each release tag has its own group.
 concurrency:
-  group: ci-${{ github.repository }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 
@@ -24,10 +28,12 @@ jobs:
 
   deploy-nuget:
     name: "Deploy nuget"
+    environment: PROD # Only main and v* tags can deploy. The nuget.org Trusted Publishing policy must name it too
     runs-on: 'ubuntu-latest'
     timeout-minutes: 10
     permissions:
       contents: read
+      id-token: write # Needed to get a temporary NuGet API key (Trusted Publishing)
 
     steps:
     - name: "Checkout"
@@ -50,5 +56,14 @@ jobs:
     - name: "Pack"
       run: dotnet pack -c Release --no-build
 
+    # Trusted Publishing: exchanges the GitHub OIDC token for a NuGet API key valid for 1 hour,
+    # so there is no stored key to expire (nuget.org keys now last 30 days at most).
+    # Needs a Trusted Publishing policy on nuget.org for this repository and publish.yml.
+    - name: "NuGet login"
+      id: 'nuget-login'
+      uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+      with:
+        user: ${{ env.NUGET_USER }}
+
     - name: "Publish nuget"
-      run: dotnet nuget push ${{ env.PACKAGE_PATH }} --api-key ${{ secrets.NUGET_TOKEN }} --source ${{ env.NUGET_SERVER }} --skip-duplicate
+      run: dotnet nuget push ${{ env.PACKAGE_PATH }} --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --source ${{ env.NUGET_SERVER }} --skip-duplicate
