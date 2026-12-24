@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 *.swp
 
 BenchmarkReporter/
+
+# Local temporary notes
+.tmp/
