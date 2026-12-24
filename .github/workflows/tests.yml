@@ -33,6 +33,7 @@ jobs:
   test-project:
     name: "Test project"
     runs-on: ubuntu-22.04
+    timeout-minutes: 10
     permissions:
       contents: read
       issues: read
