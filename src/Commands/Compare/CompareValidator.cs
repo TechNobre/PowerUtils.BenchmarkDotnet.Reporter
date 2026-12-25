@@ -4,7 +4,10 @@ using System.Globalization;
 using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Benchmarks;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Statistics;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Thresholds;
 using static PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models.ComparerReport;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare;
@@ -168,7 +171,7 @@ public sealed class CompareValidator : ICompareValidator
             return true;
         }
 
-        if(metric.PValue < MannWhitneyTest.SIGNIFICANCE_LEVEL)
+        if(metric.PValue < MannWhitney.SIGNIFICANCE_LEVEL)
         {
             return true;
         }

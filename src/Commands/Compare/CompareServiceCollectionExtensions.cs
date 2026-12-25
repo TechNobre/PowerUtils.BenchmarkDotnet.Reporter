@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Exporters;
-using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Cli;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare;
 

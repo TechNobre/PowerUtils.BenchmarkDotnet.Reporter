@@ -1,5 +1,5 @@
 using System.CommandLine;
-using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Cli;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Configuration;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate;

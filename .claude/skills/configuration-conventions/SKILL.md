@@ -20,7 +20,7 @@ The four files that implement it:
 | `src/Common/Configuration/PbReporterConfiguration.cs` | Root config schema - one nested `XxxConfigurationSection` class per command |
 | `src/Common/Configuration/ConfigurationLoader.cs` | Reads the YAML file + environment variables, merges them (env overrides file), exposes `Load(...)` |
 | `src/Common/Configuration/YamlDocumentParser.cs` | Generic, schema-agnostic YAML-subset parser (mappings/sequences/scalars only) |
-| `src/Common/GlobalOptions.cs` | Shared, reusable `Option<T>` definitions any command can add to its own options (currently `--config`/`-c`) |
+| `src/Common/Cli/GlobalOptions.cs` | Shared, reusable `Option<T>` definitions any command can add to its own options (currently `--config`/`-c`) |
 | Each command's own `XxxOptions.cs` (e.g. `src/Commands/Compare/CompareOptions.cs`) | Declares the CLI options and merges the loaded config section on top of/under the parsed CLI values |
 
 **Read this before touching any of them.** The goal is that a new option or command looks like it was written by the same person who wrote `compare`'s thresholds - not a one-off pattern.
@@ -175,7 +175,7 @@ compare:
 
 ### Merge mechanics
 
-`src/Common/NamespacesUtils.cs` is the shared pattern-matching/merge utility, reuse it, don't write new merge logic for a new scoped option:
+`src/Common/Thresholds/NamespacesUtils.cs` is the shared pattern-matching/merge utility, reuse it, don't write new merge logic for a new scoped option:
 - `IsValidPattern(pattern)`: a pattern is valid if it has no `*`, or exactly one `*` as its last character.
 - `IsMatch(pattern, fullName)` / `GetSpecificity(pattern)`: exact match beats any wildcard; among wildcards, the longer literal prefix wins. Wrapped by `src/Common/ThresholdResolver.cs` (`Resolve`/`FindMatch`), which pre-sorts a rule set by specificity once and then picks the single best-matching rule for a given item - used by both `CompareValidator` and `GateValidator` at evaluation time, so a new command's validator should call `ThresholdResolver` rather than re-implementing this sort+match logic.
 - `Merge(params IReadOnlyList<KeyValuePair<string, string>>[] layers)`: merges rule lists keyed by pattern; a later layer's rule for a pattern replaces an earlier layer's rule for that same pattern. Called **twice**, at two different layers:

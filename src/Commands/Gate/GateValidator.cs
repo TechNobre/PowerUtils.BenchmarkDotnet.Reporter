@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
-using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Benchmarks;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Thresholds;
 using BenchmarkReport = PowerUtils.BenchmarkDotnet.Reporter.Common.Models.BenchmarkReport;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate;

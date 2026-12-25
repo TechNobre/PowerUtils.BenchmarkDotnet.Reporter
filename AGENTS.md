@@ -176,10 +176,14 @@ src/
       <command>Validator.cs                   - Command-specific validation logic (if applicable)
       *.cs                                    - Command-specific utility classes
   Common/                                     - Shared code across commands
+    Benchmarks/                               - Reading and interpreting the BenchmarkDotNet reports
+    Cli/                                      - What connects the commands to the command line
     Configuration/                            - Config file + environment variable loading and schema
     Models/                                   - Models shared across commands (e.g. deserialized BenchmarkDotNet reports)
-    <Common>Extensions.cs                     - Extension methods for common types (e.g. IEnumerable, string, etc.)
-    <Common>Utils.cs                          - Common utility methods (e.g. file I/O, JSON serialization, etc.)
+    Reporting/                                - Formatting and writing the results (never name a folder `Output`)
+    Statistics/                               - Calculations on measured values, unaware of any command
+    Thresholds/                               - Threshold values, patterns and rules
+    <Common>Extensions.cs                     - Extension methods used everywhere
     Constants.cs                              - Common constants used across commands
     DomainException.cs                        - Exception type for invalid input or reports
 ```
@@ -209,8 +213,7 @@ src/
       CompareHandler.cs                        - Reads reports, matches benchmarks, evaluates thresholds, and invokes exporters
       CompareOptions.cs                        - Option parsing/validation and config+CLI threshold merging
       CompareServiceCollectionExtensions.cs    - Registers command services and dependencies
-      CompareValidator.cs                      - Validates reports, host-environment differences, and scoped thresholds (via `Common/ThresholdResolver.cs`)
-      MannWhitneyTest.cs                       - Tells whether two runs differ more than their noise explains
+      CompareValidator.cs                      - Validates reports, host-environment differences, and scoped thresholds (via `Common/Thresholds/ThresholdResolver.cs`)
       BenchmarkPairing.cs                      - Pairs each baseline benchmark with its target, job by job when there are several
     Gate/
       Exporters/
@@ -229,8 +232,17 @@ src/
       GateHandler.cs                           - Reads the report(s), evaluates thresholds, and invokes exporters
       GateOptions.cs                           - Option parsing/validation and config+CLI threshold merging
       GateServiceCollectionExtensions.cs       - Registers command services and dependencies
-      GateValidator.cs                         - Evaluates thresholds (via `Common/ThresholdResolver.cs`) and the RELEASE-mode warning
+      GateValidator.cs                         - Evaluates thresholds (via `Common/Thresholds/ThresholdResolver.cs`) and the RELEASE-mode warning
   Common/
+    Benchmarks/
+      BenchmarkReportLoader.cs                 - Resolves a file/folder path to report(s) and deserializes them, shared by Compare and Gate
+      BenchmarkFailures.cs                     - Detects a benchmark that failed to run (no statistics) and words its message
+      BenchmarkJobs.cs                         - Names the jobs of a benchmark that has results for several
+      BenchmarkReportValidator.cs              - `AddIfNotRelease()`: shared RELEASE-mode warning check used by the validators
+    Cli/
+      GlobalOptions.cs                         - Shared options any command can add to its own options (currently `--config`/`-c`)
+      ICommandModule.cs                        - Interface every command module implements
+      GlobalExceptionHandler.cs                - Wraps command actions: prints `DomainException` errors plus help and returns the `ERROR` exit code
     Configuration/
       PbReporterConfiguration.cs               - Root config schema (per-command sections: `Compare`, `Gate`)
       ConfigurationLoader.cs                   - Loads/merges config file + environment variables (see Configuration Conventions below)
@@ -239,25 +251,22 @@ src/
       BenchmarkDotNetReport.cs                 - Mirrors the BenchmarkDotNet JSON report, shared by Compare and Gate
       BenchmarkDotNetReport.Internal.cs        - What the tool adds to those models (file path, header, job), not in the JSON
       JsonConverterEmptyStringAsNullDecimal.cs - Reads the `""` that BenchmarkDotNet writes for a statistic it can't calculate
-    BenchmarkReportLoader.cs                   - Resolves a file/folder path to report(s) and deserializes them, shared by Compare and Gate
-    BenchmarkFailures.cs                       - Detects a benchmark that failed to run (no statistics) and words its message
-    BenchmarkJobs.cs                           - Names the jobs of a benchmark that has results for several
-    BenchmarkReportValidator.cs                - `AddIfNotRelease()`: shared RELEASE-mode warning check used by the validators
-    NumericUnitParser.cs                       - Shared numeric+unit tokenizer used by both Compare's and Gate's threshold value objects
-    ThresholdResolver.cs                       - Specificity-sort + first-match rule resolution, shared by Compare's and Gate's validators
-    GlobalOptions.cs                           - Shared options any command can add to its own options (currently `--config`/`-c`)
-    ICommandModule.cs                          - Interface every command module implements
+    Reporting/
+      BeautifyExtensions.cs                    - Formats time, memory, and percentage values for display
+      TableBuilder.cs                          - Shared table builder used by console output
+      MarkdownLogExtensions.cs                 - `ToTableRow()` helper for MarkdownLog table rows
+      JsonUtils.cs                             - `ToJson()` extension (indented, relaxed escaping) used by the JSON exporters
+      IOUtils.cs                               - File and directory utilities, including output writing
+    Statistics/
+      MannWhitney.cs                           - Tells whether two runs differ more than their noise explains
+    Thresholds/
+      ThresholdResolver.cs                     - Specificity-sort + first-match rule resolution, shared by Compare's and Gate's validators
+      NumericUnitParser.cs                     - Shared numeric+unit tokenizer used by both Compare's and Gate's threshold value objects
+      NamespacesUtils.cs                       - Namespace and type name helpers
     CommonServiceCollectionExtensions.cs       - Shared DI helper registrations
     Constants.cs                               - Shared constants (exit codes, validation values, etc.)
-    IOUtils.cs                                 - File and directory utilities, including output writing
-    NamespacesUtils.cs                         - Namespace and type name helpers
-    BeautifyExtensions.cs                      - Formats time, memory, and percentage values for display
     ComparableExtensions.cs                    - `EquivalentTo()` helper for case-insensitive `FullName` matching
-    TableBuilder.cs                            - Shared table builder used by console output
     DomainException.cs                         - Exception thrown for invalid input or reports
-    GlobalExceptionHandler.cs                  - Wraps command actions: prints `DomainException` errors plus help and returns the `ERROR` exit code
-    JsonUtils.cs                               - `ToJson()` extension (indented, relaxed escaping) used by the JSON exporters
-    MarkdownLogExtensions.cs                   - `ToTableRow()` helper for MarkdownLog table rows
 
 tests/
   PowerUtils.BenchmarkDotnet.Reporter.Tests/ - Unit tests

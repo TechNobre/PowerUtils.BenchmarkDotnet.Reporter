@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Exporters;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
-using static PowerUtils.BenchmarkDotnet.Reporter.Common.IOUtils;
+using static PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting.IOUtils;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Commands.Gate.Exporters;
 

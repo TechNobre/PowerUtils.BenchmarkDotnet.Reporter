@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
-using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Exporters;
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
-using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting;
 using static PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models.ComparerReport;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Exporters;

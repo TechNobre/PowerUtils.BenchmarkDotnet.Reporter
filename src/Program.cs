@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Cli;
 
 // We print a lot of numbers here and we want to make it always in invariant way
 Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;

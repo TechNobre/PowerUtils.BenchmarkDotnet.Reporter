@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Exporters;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Benchmarks;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate;

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
-using static PowerUtils.BenchmarkDotnet.Reporter.Common.IOUtils;
+using static PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting.IOUtils;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Exporters;
 
