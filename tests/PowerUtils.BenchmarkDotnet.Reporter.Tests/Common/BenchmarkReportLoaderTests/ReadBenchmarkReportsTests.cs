@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.IO;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
@@ -96,5 +97,98 @@ public sealed class ReadBenchmarkReportsTests : IDisposable
         // Assert
         act.Should().Throw<DomainException>()
             .WithMessage("No benchmarks found in*");
+    }
+
+    [Theory]
+    [InlineData(2, 2, 3, 4, 5, 6)]
+    [InlineData(1, 9, 3, 4, 5, 6)]
+    [InlineData(1, 2, 9, 4, 5, 6)]
+    [InlineData(1, 2, 3, 9, 5, 6)]
+    [InlineData(1, 2, 3, 4, 9, 6)]
+    [InlineData(1, 2, 3, 4, 5, 9)]
+    public void When_The_Same_Job_Has_Different_Results_Should_Throw_DomainException(int mean, int bytes, int gen0, int gen1, int gen2, int operations)
+    {
+        // Arrange
+        var path = _writeReport(_json("A", 1, 2, 3, 4, 5, 6), _json("A", mean, bytes, gen0, gen1, gen2, operations));
+
+
+        // Act
+        var act = () => BenchmarkReportLoader.ReadBenchmarkReports(path);
+
+
+        // Assert
+        act.Should().Throw<DomainException>()
+            .WithMessage("Benchmark 'N.T.M' has different results that can't be told apart in *ToString()*");
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void When_The_Same_Job_Has_Equal_Results_Should_Return_It_Once()
+    {
+        // Arrange
+        var path = _writeReport(_json("A", 1, 2, 3, 4, 5, 6), _json("A", 1, 2, 3, 4, 5, 6));
+
+
+        // Act
+        var act = BenchmarkReportLoader.ReadBenchmarkReports(path);
+
+
+        // Assert
+        act.Should().ContainSingle().Which.Job.Should().BeNull();
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void When_A_Benchmark_Has_Several_Jobs_Should_Return_All_Of_Them()
+    {
+        // Arrange
+        var path = _writeReport(_json("A", 1, 2, 3, 4, 5, 6), _json("B", 1, 2, 3, 4, 5, 6));
+
+
+        // Act
+        var act = BenchmarkReportLoader.ReadBenchmarkReports(path);
+
+
+        // Assert
+        act.Select(b => b.Job).Should().Equal("A", "B");
+        File.Delete(path);
+    }
+
+
+    private static string _json(string job, int mean, int bytes, int gen0, int gen1, int gen2, int operations)
+        => $$"""
+            {
+                "FullName": "N.T.M",
+                "DisplayInfo": "T.M: {{job}}",
+                "Statistics": { "Mean": {{mean}} },
+                "Memory": { "BytesAllocatedPerOperation": {{bytes}}, "Gen0Collections": {{gen0}}, "Gen1Collections": {{gen1}}, "Gen2Collections": {{gen2}}, "TotalOperations": {{operations}} }
+            }
+            """;
+
+    private static string _writeReport(params string[] benchmarks)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, $$"""{ "Benchmarks": [ {{string.Join(",", benchmarks)}} ] }""");
+        return path;
+    }
+
+    [Fact]
+    public void When_The_Different_Results_Are_In_Two_Files_Should_Name_Both()
+    {
+        // Arrange
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        File.WriteAllText(Path.Combine(folder, "old.json"), $$"""{ "Benchmarks": [ {{_json("A", 1, 2, 3, 4, 5, 6)}} ] }""");
+        File.WriteAllText(Path.Combine(folder, "new.json"), $$"""{ "Benchmarks": [ {{_json("A", 9, 2, 3, 4, 5, 6)}} ] }""");
+
+
+        // Act
+        var act = () => BenchmarkReportLoader.ReadBenchmarkReports(folder);
+
+
+        // Assert
+        act.Should().Throw<DomainException>()
+            .WithMessage("*old.json*Keep only one run of it.")
+            .WithMessage("*new.json*");
+        Directory.Delete(folder, true);
     }
 }

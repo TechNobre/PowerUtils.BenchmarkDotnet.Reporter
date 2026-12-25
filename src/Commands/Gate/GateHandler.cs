@@ -41,6 +41,7 @@ public sealed class GateHandler(
                 Type = benchmark.Type,
                 Name = benchmark.Method,
                 FullName = benchmark.FullName,
+                Job = benchmark.Job,
                 Mean = benchmark.Statistics?.Mean,
                 Allocated = benchmark.Memory?.BytesAllocatedPerOperation
             });

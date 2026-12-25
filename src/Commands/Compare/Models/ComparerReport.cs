@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 
@@ -25,6 +26,10 @@ public sealed class ComparerReport
         public required string? Type { get; init; }
         public required string? Name { get; init; }
         public required string? FullName { get; init; }
+
+        /// <summary>Only set when the benchmark has results for several jobs.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Job { get; init; }
 
 
         public MetricComparison? Mean { get; set; }

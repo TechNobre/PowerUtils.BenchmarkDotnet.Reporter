@@ -63,11 +63,13 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         {
             var gens = ComparisonTableBuilder.DetectGenPresence(report);
 
+            var rightAlignedFrom = gens.Job ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
+
             var columns = ComparisonTableBuilder.BuildHeader(gens)
                 .Select((text, index) => new TableColumn
                 {
                     HeaderCell = new TableCell { Text = text },
-                    Alignment = index >= RIGHT_ALIGNED_FROM_COLUMN
+                    Alignment = index >= rightAlignedFrom
                         ? TableColumnAlignment.Right
                         : default
                 })

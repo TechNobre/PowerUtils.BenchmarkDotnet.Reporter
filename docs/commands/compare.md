@@ -15,6 +15,7 @@ pbreporter compare -b baseline-full.json -t target-full.json
 - [Output Metrics](#output-metrics)
 - [Failed Benchmarks](#failed-benchmarks)
 - [Unchecked Benchmarks and Rules](#unchecked-benchmarks-and-rules)
+- [Several Jobs or Runtimes](#several-jobs-or-runtimes)
 - [Error Handling Options](#error-handling-options)
 
 
@@ -172,6 +173,16 @@ These cases are warnings, so they exit with code `2` when `--fail-on-warnings` i
 - A benchmark is in the baseline but not in the target (removed or renamed)
 
 A new benchmark isn't reported, because there is nothing to compare it with.
+
+## Several Jobs or Runtimes
+
+A benchmark that ran in several jobs or runtimes is checked once per job:
+
+- A `Job` column is added to the table and a `Job` field to the JSON, and messages name the job, such as `N.T.Method [Short]`
+- Threshold rules apply to every job of a matched benchmark
+- In `compare`, each job is compared with the same job, identified by the job ID and its settings. A benchmark with a single job on each side is compared even if the job changed
+
+The same benchmark and job found twice is read once when the results are equal, for example when several JSON exporters are active. Different results are an error (exit code `1`): keep only one run in the folder. This includes separate runs for different runtimes with the same job, so run them in one go (`--runtimes net8.0 net10.0`) or keep them in separate folders.
 
 ## Error Handling Options
 

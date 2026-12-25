@@ -481,4 +481,32 @@ public sealed class MarkdownExporterTests
         _output[7].Should().Be("");
         _output[8].Should().Be("## 📊 RESULTS:");
     }
+
+    [Fact]
+    public void When_Benchmarks_Have_Several_Jobs_Should_Print_A_Job_Column()
+    {
+        // Arrange
+        var report = new ComparerReport();
+        report.Add(new() { Type = "T", Name = "M", FullName = "N.T.M", Job = "Short", Mean = MetricComparison.CalculateExecutionTime(1, 1), Allocated = MetricComparison.CalculateMemoryUsage(8, 8) });
+        report.Add(new() { Type = "T", Name = "Other", FullName = "N.T.Other", Mean = MetricComparison.CalculateExecutionTime(1, 1) });
+
+
+        // Act
+        _exporter.Generate(report, "");
+
+
+        // Assert
+        _output.Should().Contain(line => line.Contains("Report") && line.Contains("Job") && line.Contains("Mean"));
+        _cells(_output.First(line => line.Contains("Baseline") && line.Contains("Short")))
+            .Should().Equal("Baseline", "T", "M", "Short", "1 ns", "8 B");
+        _cells(_output.First(line => line.Contains("Target")))
+            .Should().Equal("Target", "", "", "", "1 ns", "8 B");
+        // "Report", "Type", "Method" and "Job" are left-aligned
+        _output.First(line => line.Contains("---")).Split('|', StringSplitOptions.RemoveEmptyEntries)
+            .Select(cell => cell.Trim().EndsWith(':'))
+            .Should().Equal(false, false, false, false, true, true);
+    }
+
+    private static string[] _cells(string row)
+        => row.Trim().Trim('|').Split('|').Select(cell => cell.Trim()).ToArray();
 }

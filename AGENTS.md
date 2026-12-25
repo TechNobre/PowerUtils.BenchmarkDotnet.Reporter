@@ -67,7 +67,7 @@ Compares two BenchmarkDotNet JSON reports between a baseline and a target, compu
 
 **Host-environment validation**: `src/Commands/Compare/CompareValidator.cs` compares the host environment of the baseline and target (OS, processor, core counts, etc.) and emits warnings when they differ, so diffs measured on mismatched hardware are flagged.
 
-**Benchmark matching**: Reports are matched by `FullName` (namespace + type + method) using case-insensitive comparison via `EquivalentTo()`. Unmatched baselines are `Removed`; unmatched targets are `New`.
+**Benchmark matching**: Reports are matched by `FullName` (namespace + type + method), exact case first and then case-insensitive (`Commands/Compare/BenchmarkPairing.cs`). With several jobs on either side, each job is matched by `DisplayInfo`. Unmatched baselines are `Removed`; unmatched targets are `New`. The loader keeps one result per `FullName` + `DisplayInfo` and rejects conflicting ones (`Common/BenchmarkJobs.cs` names the jobs).
 
 ##### `gate`
 
@@ -210,6 +210,7 @@ src/
       CompareOptions.cs                        - Option parsing/validation and config+CLI threshold merging
       CompareServiceCollectionExtensions.cs    - Registers command services and dependencies
       CompareValidator.cs                      - Validates reports, host-environment differences, and scoped thresholds (via `Common/ThresholdResolver.cs`)
+      BenchmarkPairing.cs                      - Pairs each baseline benchmark with its target, job by job when there are several
     Gate/
       Exporters/
         IExporter.cs                           - Exporter contract, bound to `GateReport` (own DI registrations from `compare`'s, not shared)
@@ -238,6 +239,7 @@ src/
       EmptyStringAsNullDecimalConverter.cs     - Reads the `""` that BenchmarkDotNet writes for a statistic it can't calculate
     BenchmarkReportLoader.cs                   - Resolves a file/folder path to report(s) and deserializes them, shared by Compare and Gate
     BenchmarkFailures.cs                       - Detects a benchmark that failed to run (no statistics) and words its message
+    BenchmarkJobs.cs                           - Names the jobs of a benchmark that has results for several
     BenchmarkReportValidator.cs                - `AddIfNotRelease()`: shared RELEASE-mode warning check used by the validators
     NumericUnitParser.cs                       - Shared numeric+unit tokenizer used by both Compare's and Gate's threshold value objects
     ThresholdResolver.cs                       - Specificity-sort + first-match rule resolution, shared by Compare's and Gate's validators

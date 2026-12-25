@@ -173,4 +173,27 @@ public sealed class MarkdownExporterTests
         _output[7].Should().Be("");
         _output[8].Should().Be("## 📊 RESULTS:");
     }
+
+    [Fact]
+    public void When_Benchmarks_Have_Several_Jobs_Should_Print_A_Job_Column()
+    {
+        // Arrange
+        var report = new GateReport();
+        report.Results.Add(new() { Type = "T", Name = "M", FullName = "N.T.M", Job = "Short", Mean = 1 });
+        report.Results.Add(new() { Type = "T", Name = "Other", FullName = "N.T.Other", Mean = 1 });
+
+
+        // Act
+        _exporter.Generate(report, "");
+
+
+        // Assert
+        _output.First(line => line.Contains("Type")).Trim().Trim('|').Split('|').Select(cell => cell.Trim())
+            .Should().Equal("Type", "Method", "Job", "Mean", "Allocated");
+        _output.Should().Contain(line => line.Contains("Short"));
+        // "Type", "Method" and "Job" are left-aligned
+        _output.First(line => line.Contains("---")).Split('|', StringSplitOptions.RemoveEmptyEntries)
+            .Select(cell => cell.Trim().EndsWith(':'))
+            .Should().Equal(false, false, false, true, true);
+    }
 }

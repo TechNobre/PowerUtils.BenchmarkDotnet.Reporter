@@ -54,7 +54,7 @@ public sealed class CompareValidator : ICompareValidator
 
             if(!_valuesEquivalent(baselineValue, targetValue))
             {
-                messages.Add($"[{baseline.FullName}] {label} is different: '{baselineValue}' != '{targetValue}'");
+                messages.Add($"[{baseline.DisplayName()}] {label} is different: '{baselineValue}' != '{targetValue}'");
             }
         }
 
@@ -122,7 +122,7 @@ public sealed class CompareValidator : ICompareValidator
 
                 if(metric?.Diff is null)
                 {
-                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, comparison.FullName));
+                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job)));
                     continue;
                 }
 
@@ -140,7 +140,7 @@ public sealed class CompareValidator : ICompareValidator
                         ? ""
                         : $" (rule: {best.Value.Pattern})";
 
-                    report.HitThresholds.Add($"{label} threshold hit for '{comparison.FullName}'{ruleSuffix}");
+                    report.HitThresholds.Add($"{label} threshold hit for '{BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job)}'{ruleSuffix}");
                 }
             }
         }

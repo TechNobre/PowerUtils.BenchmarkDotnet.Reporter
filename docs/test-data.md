@@ -220,6 +220,32 @@ Each test data folder typically contains the following files:
 
 ---
 
+### 📊 `report-36` - One Benchmark in Two Jobs
+- **File**: `Demo.Benchmarks.JoinBenchmarks-report-full.json`
+- **Environment**: Same as `report-30`, with the jobs `Short` and `Long`
+
+| Method | Job   | Mean     | Allocated |
+|--------|-------|----------|-----------|
+| Join   | Long  | 20.19 ns | 56 B      |
+| Join   | Short | 15.76 ns | 56 B      |
+
+**Best for**: Testing several jobs or runtimes of the same benchmark
+
+---
+
+### 📊 `report-37` - Two Jobs after a Regression
+- **File**: `Demo.Benchmarks.JoinBenchmarks-report-full.json`
+- **Environment**: Same as `report-36`, joining a longer text
+
+| Method | Job   | Mean     | Allocated | Compared with `report-36`   |
+|--------|-------|----------|-----------|-----------------------------|
+| Join   | Long  | 21.83 ns | 80 B      | +8.12% time, +42.86% memory |
+| Join   | Short | 18.71 ns | 80 B      | +18.72% time, +42.86% memory |
+
+**Best for**: Comparing two reports job by job
+
+---
+
 ### 📄 `config.yml` - YAML Configuration File Fixture
 - **File**: `config.yml`
 - **Purpose**: A `compare:` YAML config section (global and scoped `thresholds`, `formats`) pointing at `report-01`/`report-02`, used as the literal example backing [Configuration](configuration.md)'s config-file walkthrough

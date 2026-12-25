@@ -60,18 +60,21 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         }
         else
         {
-            var columns = GateTableBuilder.BuildHeader()
+            var hasJobs = GateTableBuilder.HasJobs(report);
+            var rightAlignedFrom = hasJobs ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
+
+            var columns = GateTableBuilder.BuildHeader(hasJobs)
                 .Select((text, index) => new TableColumn
                 {
                     HeaderCell = new TableCell { Text = text },
-                    Alignment = index >= RIGHT_ALIGNED_FROM_COLUMN
+                    Alignment = index >= rightAlignedFrom
                         ? TableColumnAlignment.Right
                         : default
                 })
                 .ToList();
 
             var rows = report.Results
-                .Select(result => GateTableBuilder.BuildRow(result).ToTableRow())
+                .Select(result => GateTableBuilder.BuildRow(result, hasJobs).ToTableRow())
                 .ToList();
 
             var table = new Table

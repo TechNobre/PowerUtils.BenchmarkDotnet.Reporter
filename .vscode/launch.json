@@ -8,11 +8,13 @@
       "preLaunchTask": "build",
       "program": "${workspaceFolder}/src/bin/Debug/net10.0/PBReporter.dll",
       "args": [
+        //"gate", "-i", "../tests/test-data/report-36", "-tm", "18ns"
+        "compare", "-b", "../tests/test-data/report-36", "-t", "../tests/test-data/report-37", "-tm", "10%", "-ta", "10%", "-ft"
+
         //"compare",
-        "compare", "-c", "../tests/test-data/config.yml"
+        //"compare", "-c", "../tests/test-data/config.yml"
 
         //"compare", "-b", "../tests/test-data/report-01/Benchmark-report-full.json", "-t", "../tests/test-data/report-04/Benchmark-report-full.json", "-tm", "4%", "-tm", "5%", "-tm", "ddd=10%", "-tm", "ddd.*=11%", "-tm", "ddd.fsf=13%"
-
         //"--version"
         //"compare", "-h"
         //"compare", "-f", "console", "-b", "../tests/test-data/report-02/Benchmark-report-full.json", "-t", "../tests/test-data/report-01/Benchmark-report-full.json", "-tm", "4%", "-ta", "5%"

@@ -71,7 +71,7 @@ public sealed class GateValidator : IGateValidator
 
                 if(metric is null)
                 {
-                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, result.FullName));
+                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, BenchmarkJobs.DisplayName(result.FullName, result.Job)));
                     continue;
                 }
 
@@ -82,7 +82,7 @@ public sealed class GateValidator : IGateValidator
                         ? ""
                         : $" (rule: {best.Value.Pattern})";
 
-                    report.HitThresholds.Add($"{label} threshold hit for '{result.FullName}'{ruleSuffix}");
+                    report.HitThresholds.Add($"{label} threshold hit for '{BenchmarkJobs.DisplayName(result.FullName, result.Job)}'{ruleSuffix}");
                 }
             }
         }
