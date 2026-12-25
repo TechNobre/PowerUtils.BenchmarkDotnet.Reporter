@@ -27,9 +27,9 @@ public sealed class CompareCommandTests
         _command.Name.Should().Be("compare");
 
     [Fact]
-    public void Command_ShouldHave_8Options() =>
+    public void Command_ShouldHave_9Options() =>
         // Arrange & Act & Assert
-        _command.Options.Count.Should().Be(8);
+        _command.Options.Count.Should().Be(9);
 
     [Fact]
     public void Command_ShouldHave_Description() =>

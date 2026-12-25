@@ -6,6 +6,7 @@ using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Benchmarks;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Statistics;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Thresholds;
 using static PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models.ComparerReport;
@@ -15,7 +16,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare;
 public interface ICompareValidator
 {
     List<string> ValidateHostEnvironment(BenchmarkReport? baseline, BenchmarkReport? target);
-    void EvaluateThresholds(ComparerReport report, IReadOnlyList<KeyValuePair<string, string>> meanThresholds, IReadOnlyList<KeyValuePair<string, string>> allocationThresholds);
+    void EvaluateThresholds(ComparerReport report, IReadOnlyList<KeyValuePair<string, string>> meanThresholds, IReadOnlyList<KeyValuePair<string, string>> allocationThresholds, decimal noiseFloorMean = 0);
 }
 
 public sealed class CompareValidator : ICompareValidator
@@ -78,16 +79,16 @@ public sealed class CompareValidator : ICompareValidator
     }
 
 
-    public void EvaluateThresholds(ComparerReport report, IReadOnlyList<KeyValuePair<string, string>> meanThresholds, IReadOnlyList<KeyValuePair<string, string>> allocationThresholds)
+    public void EvaluateThresholds(ComparerReport report, IReadOnlyList<KeyValuePair<string, string>> meanThresholds, IReadOnlyList<KeyValuePair<string, string>> allocationThresholds, decimal noiseFloorMean = 0)
     {
-        _evaluate(report, meanThresholds, "Mean", c => c.Mean, growthFromZeroHits: false, value =>
+        _evaluate(report, meanThresholds, "Mean", c => c.Mean, growthFromZeroHits: false, noiseFloorMean, value =>
         {
             var threshold = TimeThreshold.Parse(value);
             return (threshold.Value, threshold.IsPercentage);
         });
 
         // Unlike a mean of 0, which is measurement noise, 0 B is exact: losing it is always a regression
-        _evaluate(report, allocationThresholds, "Allocation", c => c.Allocated, growthFromZeroHits: true, value =>
+        _evaluate(report, allocationThresholds, "Allocation", c => c.Allocated, growthFromZeroHits: true, noiseFloorMean, value =>
         {
             var threshold = MemoryThreshold.Parse(value);
             return (threshold.Value, threshold.IsPercentage);
@@ -100,6 +101,7 @@ public sealed class CompareValidator : ICompareValidator
             string label,
             Func<Comparison, MetricComparison?> metricSelector,
             bool growthFromZeroHits,
+            decimal noiseFloorMean,
             Func<string, (decimal Value, bool IsPercentage)> parse)
         {
             if(rules.Count == 0)
@@ -140,7 +142,7 @@ public sealed class CompareValidator : ICompareValidator
                     ? metric.DiffPercentage > best.Value.Value || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 })
                     : metric.Diff > best.Value.Value;
 
-                if(exceeded && _isAboveNoise(report, metric, comparison))
+                if(exceeded && _isAboveNoise(report, metric, comparison, noiseFloorMean))
                 {
                     // The '*' pattern is the implicit catch-all (a bare, unscoped threshold value), so it's omitted from the message.
                     var ruleSuffix = best.Value.Pattern == NamespacesUtils.WILDCARD.ToString()
@@ -155,7 +157,7 @@ public sealed class CompareValidator : ICompareValidator
 
 
     // Only the time is noisy: allocations are exact
-    private static bool _isAboveNoise(ComparerReport report, MetricComparison metric, Comparison comparison)
+    private static bool _isAboveNoise(ComparerReport report, MetricComparison metric, Comparison comparison, decimal noiseFloorMean)
     {
         if(metric.Unit != MetricComparison.DEFAULT_UNIT_EXECUTION_TIME)
         {
@@ -163,6 +165,13 @@ public sealed class CompareValidator : ICompareValidator
         }
 
         var name = BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job);
+
+        // Too small to mean anything, however stable the measurements are
+        if(metric.Diff < noiseFloorMean)
+        {
+            report.Warnings.Add($"Mean threshold not applied to '{name}': the difference ({metric.Diff.BeautifyTime()}) is below the noise floor ({noiseFloorMean.BeautifyTime()}).");
+            return false;
+        }
 
         // Without enough measurements the threshold still counts, otherwise real regressions would pass
         if(metric.PValue is null)

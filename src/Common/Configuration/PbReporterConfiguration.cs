@@ -15,6 +15,7 @@ public sealed class PbReporterConfiguration
     {
         public string? Baseline { get; set; }
         public string? Target { get; set; }
+        public string? NoiseFloorMean { get; set; }
         public List<string>? Formats { get; set; }
         public string? ThresholdMean { get; set; }
         public string? ThresholdAllocation { get; set; }

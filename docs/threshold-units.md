@@ -47,3 +47,5 @@ Use these units with `--threshold-mean` (`-tm`) and `--threshold-allocation` (`-
 
 In `compare`, a time threshold counts only when the difference is also statistically significant. See [Measurement Noise](commands/compare.md#measurement-noise).
 
+A time difference below the [noise floor](commands/compare.md#noise-floor) (`0.3ns` by default) doesn't count either.
+

@@ -19,6 +19,7 @@ pbreporter compare -b baseline-full.json -t target-full.json
 - [Example of usage](#example-of-usage)
 - [Output Metrics](#output-metrics)
 - [Measurement Noise](#measurement-noise)
+  - [Noise Floor](#noise-floor)
 - [Failed Benchmarks](#failed-benchmarks)
 - [Unchecked Benchmarks and Rules](#unchecked-benchmarks-and-rules)
 - [Several Jobs or Runtimes](#several-jobs-or-runtimes)
@@ -32,6 +33,7 @@ pbreporter compare -b baseline-full.json -t target-full.json
 * (`-t`, `--target`) `<target>`: Path to the folder or file with target reports. **[Required, unless set via env var or config file]**
 * (`-tm`, `--threshold-mean`) `<threshold-mean>`: Throw an error when the mean threshold is met. Examples: 5%, 10ms, 10us, 100ns, 1s. Repeatable. See [Scoped Thresholds](#scoped-thresholds).
 * (`-ta`, `--threshold-allocation`) `<threshold-allocation>`: Throw an error when the allocation threshold is met. Examples: 5%, 10b, 10kb, 100mb, 1gb. Repeatable. See [Scoped Thresholds](#scoped-thresholds).
+* (`-nfm`, `--noise-floor-mean`) `<time>`: A time difference smaller than this doesn't hit a mean threshold. `0` turns it off. See [Noise Floor](#noise-floor). **[default: 0.3ns]**
 * (`-f`, `--format`) `<console|hit-txt|json|markdown>`: Output format for the report. Repeatable. Can also be set via the `PBREPORTER_COMPARE__FORMATS` environment variable (single value) or the `formats` key in the YAML config file (scalar or list: `formats: [json, markdown]` or block-style `- json`). **[default: console]**
 * (`-o`, `--output`) `<output>`: Output directory to export the diff report. **[default: ./BenchmarkReporter]**
 * (`-fw`, `--fail-on-warnings`): Exit with error code when any warnings are generated during comparison (e.g., a different machine or BenchmarkDotNet version, or a debugger attached). **[default: disabled]**
@@ -142,6 +144,7 @@ The comparison report includes the following metrics for each benchmark:
 | Metric | Description |
 |--------|-------------|
 | **Mean** | Mean execution time per operation (baseline/target), scaled for display; % change shown when available |
+| **Error** | Half of the 99.9% confidence interval of the mean, as in BenchmarkDotNet. Shown when the reports have it |
 | **Gen0** | Gen0 collections per 1,000 operations (baseline/target; % change shown when available) |
 | **Gen1** | Gen1 collections per 1,000 operations (baseline/target; % change shown when available) |
 | **Gen2** | Gen2 collections per 1,000 operations (baseline/target; % change shown when available) |
@@ -180,7 +183,7 @@ This test was chosen because:
 ### How the tool uses it
 
 The test uses the time of every iteration of both runs, not only the means. It matters only when a
-`--threshold-mean` is exceeded:
+`--threshold-mean` is exceeded, and the difference is not below the [noise floor](#noise-floor):
 
 | Above the threshold and | Result |
 |-------------------------|--------|
@@ -202,6 +205,42 @@ Within the threshold nothing happens and there is no warning.
 - **Not affected:** allocation thresholds, the GC columns and the `gate` command.
 - **One run only:** the values come from a single run, so the test filters the noise inside a run, not the differences
   between machines. Run both sides on the same machine, as in the [CI guide](../github-actions-setup.md).
+
+### Noise Floor
+
+On very fast methods the measurements can be so stable that a tiny difference is significant. From 1.00 ns to 1.10 ns is
+10% more, but only 0.1 ns. So a time difference smaller than the **noise floor** never hits a mean threshold:
+
+```text
+Mean threshold not applied to '...': the difference (0.1 ns) is below the noise floor (0.3 ns).
+```
+
+A difference equal to the floor counts. It applies to percentage and time thresholds, and not to allocations, GC or
+`gate`.
+
+**Why `0.3ns` by default:** it is about one CPU cycle at 3.3 GHz. A difference smaller than that on a single operation
+usually comes from the measurement and not from your code. It is also the default documented by
+[ResultsComparer](https://github.com/dotnet/performance/tree/main/src/tools/ResultsComparer), a comparison tool of the
+.NET team. A processor can run several instructions per cycle, so a real difference can be smaller: if you measure very
+small operations and trust your machine, lower the floor.
+
+**The default doesn't adapt to the machine.** A cycle is shorter on a faster processor and longer on a slower one, and
+shared CI runners can be noisier than that. To choose a value for your machine, compare two runs of the same code: the
+differences you see between them are noise.
+
+```bash
+pbreporter compare -b baseline -t target -tm 5% -nfm 1ns
+pbreporter compare -b baseline -t target -tm 5% -nfm 0    # no floor
+```
+
+It can also be set with `PBREPORTER_COMPARE__NOISE_FLOOR_MEAN`, or in the configuration file:
+
+```yaml
+compare:
+  noiseFloorMean: 1ns
+```
+
+A threshold in time units below the floor, such as `-tm 0.1ns`, can only be hit with a lower floor.
 
 > **Breaking change in 2.0.0:** versions 1.x compared only the means. See [Breaking Changes](../breaking-changes.md#noise-is-not-a-regression).
 

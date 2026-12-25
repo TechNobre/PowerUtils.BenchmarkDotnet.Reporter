@@ -49,6 +49,7 @@ Compares two BenchmarkDotNet JSON reports between a baseline and a target, compu
 | `--format` | `-f` | No |
 | `--output` | `-o` | No |
 | `--fail-on-warnings` | `-fw` | No |
+| `--noise-floor-mean` | `-nfm` | No |
 | `--config` | `-c` | No |
 
 \* Not `Required` at the `System.CommandLine` level, but one of CLI/env var/config file must supply a value; missing baseline/target is surfaced as a `DomainException` at runtime if none does.

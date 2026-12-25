@@ -411,7 +411,7 @@ public sealed class ConfigurationLoaderTests
 
         // Assert
         act.Should().Throw<DomainException>()
-            .WithMessage("*Supported keys: baseline, formats, target, thresholds*");
+            .WithMessage("*Supported keys: baseline, formats, noiseFloorMean, target, thresholds*");
     }
 
     [Fact]
@@ -1765,5 +1765,56 @@ public sealed class ConfigurationLoaderTests
 
         // Assert
         act.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_The_Noise_Floor_Mean_Is_In_The_File_Should_Read_It()
+    {
+        // Arrange
+        var document = new Dictionary<string, object?>
+        {
+            ["compare"] = new Dictionary<string, object?> { ["noiseFloorMean"] = "1ns" }
+        };
+
+
+        // Act
+        var configuration = ConfigurationLoader.ParseYamlDocument(document);
+
+
+        // Assert
+        configuration.Compare!.NoiseFloorMean.Should().Be("1ns");
+    }
+
+    [Fact]
+    public void When_The_Noise_Floor_Mean_Is_In_The_Environment_Should_Read_It()
+    {
+        // Arrange
+        var variables = new Dictionary<string, string?> { ["PBREPORTER_COMPARE__NOISE_FLOOR_MEAN"] = "1ns" };
+
+
+        // Act
+        var configuration = ConfigurationLoader.ParseEnvironmentVariables(variables);
+
+
+        // Assert
+        configuration.Compare!.NoiseFloorMean.Should().Be("1ns");
+        configuration.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_Only_The_File_Has_The_Noise_Floor_Mean_Should_Load_It()
+    {
+        // Arrange
+        var path = Path.GetTempFileName();
+        File.WriteAllText(path, "compare:\n  noiseFloorMean: 7ns\n");
+
+
+        // Act
+        var configuration = ConfigurationLoader.Load(path);
+
+
+        // Assert
+        configuration.Compare!.NoiseFloorMean.Should().Be("7ns");
+        File.Delete(path);
     }
 }

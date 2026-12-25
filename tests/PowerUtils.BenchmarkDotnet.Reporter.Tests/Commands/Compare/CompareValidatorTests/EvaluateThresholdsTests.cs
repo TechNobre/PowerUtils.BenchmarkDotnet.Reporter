@@ -346,6 +346,76 @@ public sealed class EvaluateThresholdsTests
         report.HitThresholds.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("5%", 0.3)]
+    [InlineData("0.05ns", 0.3)]
+    [InlineData("5%", 0.1001)]
+    public void When_The_Difference_Is_Below_The_Noise_Floor_Mean_Should_Warn_Instead_Of_Hitting(string threshold, double floor)
+    {
+        // Arrange
+        var report = _reportWithMean(1, 1.1m, 0.001);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global(threshold), _none, (decimal)floor);
+
+
+        // Assert
+        report.HitThresholds.Should().BeEmpty();
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().StartWith("Mean threshold not applied to 'N.T.Method': the difference (0.1 ns) is below the noise floor (");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.05)]
+    [InlineData(0.1)] // A difference of exactly the floor counts
+    public void When_The_Difference_Reaches_The_Noise_Floor_Mean_Should_Hit(double floor)
+    {
+        // Arrange
+        var report = _reportWithMean(1, 1.1m, 0.001);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _none, (decimal)floor);
+
+
+        // Assert
+        report.HitThresholds.Should().ContainSingle();
+        report.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_The_Difference_Is_Below_The_Noise_Floor_Mean_Should_Not_Also_Warn_About_The_Measurements()
+    {
+        // Arrange
+        var report = _reportWithMean(1, 1.1m, null);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _none, 0.3m);
+
+
+        // Assert
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().Contain("noise floor");
+    }
+
+    [Fact]
+    public void When_There_Is_A_Noise_Floor_Mean_Should_Not_Apply_It_To_Allocations()
+    {
+        // Arrange
+        var report = _reportWithMean(100, 100, null);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _none, _global("5%"), 1000m);
+
+
+        // Assert
+        report.HitThresholds.Should().ContainSingle();
+    }
+
     private static ComparerReport _reportWithMean(decimal baseline, decimal target, double? pValue)
     {
         var report = _reportWith(baseline, target, 40, 80);

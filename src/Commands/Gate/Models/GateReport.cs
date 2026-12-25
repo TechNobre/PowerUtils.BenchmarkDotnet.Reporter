@@ -22,6 +22,11 @@ public sealed class GateReport
         public string? Job { get; init; }
 
         public decimal? Mean { get; init; }
+
+        /// <summary>The Error column of BenchmarkDotNet.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? MeanError { get; init; }
+
         public decimal? Allocated { get; init; }
     }
 }

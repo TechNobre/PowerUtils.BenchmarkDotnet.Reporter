@@ -129,6 +129,7 @@ The gate report includes the following metrics for each benchmark:
 | Metric | Description |
 |--------|-------------|
 | **Mean** | Mean execution time per operation, scaled for display |
+| **Error** | Half of the 99.9% confidence interval of the mean, as in BenchmarkDotNet. Shown when the report has it. The `json` format has it as `MeanError` |
 | **Allocated** | Bytes allocated per operation, scaled for display |
 
 > Note: Unlike `compare`, `gate` has no baseline/target pair to diff, so it reports raw values only - no Gen0/Gen1/Gen2 columns and no percentage-change annotations.

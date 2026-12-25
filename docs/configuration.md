@@ -35,6 +35,7 @@ The naming convention is `PBREPORTER_<SECTION>__<KEY>`, where `<SECTION>` is the
 |-----------------------|---------------|
 | `PBREPORTER_COMPARE__BASELINE` | `-b <path>` |
 | `PBREPORTER_COMPARE__TARGET` | `-t <path>` |
+| `PBREPORTER_COMPARE__NOISE_FLOOR_MEAN` | `-nfm <time>` ([noise floor](commands/compare.md#noise-floor), `0` turns it off) |
 | `PBREPORTER_COMPARE__FORMATS` | `-f <format>` (single value, e.g. `json`; for multiple formats use CLI `-f` flags) |
 | `PBREPORTER_COMPARE__THRESHOLD_MEAN` | `-tm <value>` (global/`*` rule) |
 | `PBREPORTER_COMPARE__THRESHOLD_ALLOCATION` | `-ta <value>` (global/`*` rule) |
@@ -87,6 +88,7 @@ By default `pbreporter` looks for `pbreporter.yml` or `pbreporter.yaml` in the c
 compare:
   baseline: baseline-full.json
   target: target-full.json
+  noiseFloorMean: 0.3ns
   formats: [json, markdown, console]
   thresholds:
     - thresholdMean: 5%

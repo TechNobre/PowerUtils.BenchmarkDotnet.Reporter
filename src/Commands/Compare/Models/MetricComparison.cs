@@ -19,15 +19,24 @@ public sealed record MetricComparison
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? PValue { get; private set; }
 
+    /// <summary>Only the execution time has them: the Error column of BenchmarkDotNet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? BaselineError { get; private set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? TargetError { get; private set; }
+
     private MetricComparison() { }
 
 
-    public static MetricComparison? CalculateExecutionTime(decimal? baseline, decimal? target, double? pValue = null)
+    public static MetricComparison? CalculateExecutionTime(decimal? baseline, decimal? target, double? pValue = null, decimal? baselineError = null, decimal? targetError = null)
     {
         var comparison = _calculate(baseline, target, DEFAULT_UNIT_EXECUTION_TIME);
         if(comparison is not null)
         {
             comparison.PValue = pValue;
+            comparison.BaselineError = baselineError;
+            comparison.TargetError = targetError;
         }
 
         return comparison;

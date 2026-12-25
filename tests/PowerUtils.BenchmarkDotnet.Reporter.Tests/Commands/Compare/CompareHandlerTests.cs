@@ -787,7 +787,7 @@ public sealed class CompareHandlerTests
     {
         // Arrange
         _validator
-            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>()))
+            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<decimal>()))
             .Do(ci => ci.ArgAt<ComparerReport>(0).HitThresholds.Add("Mean threshold hit for 'test hit'"));
 
 
@@ -852,7 +852,7 @@ public sealed class CompareHandlerTests
     {
         // Arrange
         _validator
-            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>()))
+            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<decimal>()))
             .Do(ci =>
             {
                 ci.ArgAt<ComparerReport>(0).HitThresholds.Add("hit");
@@ -994,7 +994,7 @@ public sealed class CompareHandlerTests
         _baselineBenchmarks = [new() { FullName = "Fixed" }];
         _targetBenchmarks = [new() { FullName = "Crashes" }];
         _validator
-            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>()))
+            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<decimal>()))
             .Do(ci => ci.ArgAt<ComparerReport>(0).HitThresholds.Add("hit"));
 
 
@@ -1051,7 +1051,8 @@ public sealed class CompareHandlerTests
         _validator.EvaluateThresholds(
             Arg.Do<ComparerReport>(r => report = r),
             Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(),
-            Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>());
+            Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(),
+            Arg.Any<decimal>());
 
         var handler = new CompareHandler(path => _jobs(path == "baseline" ? baseline : target), _validator, _serviceProvider);
 

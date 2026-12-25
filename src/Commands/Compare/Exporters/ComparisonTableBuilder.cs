@@ -6,7 +6,7 @@ using static PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models.Compare
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Exporters;
 
-internal readonly record struct GenPresence(bool Gen0, bool Gen1, bool Gen2, bool Job);
+internal readonly record struct GenPresence(bool Gen0, bool Gen1, bool Gen2, bool Job, bool Error = false);
 
 internal static class ComparisonTableBuilder
 {
@@ -15,7 +15,8 @@ internal static class ComparisonTableBuilder
             report.Comparisons.Any(c => c.Gen0Collections is not null),
             report.Comparisons.Any(c => c.Gen1Collections is not null),
             report.Comparisons.Any(c => c.Gen2Collections is not null),
-            report.Comparisons.Any(c => c.Job is not null));
+            report.Comparisons.Any(c => c.Job is not null),
+            report.Comparisons.Any(c => c.Mean?.BaselineError is not null || c.Mean?.TargetError is not null));
 
     public static List<string> BuildHeader(GenPresence gens)
     {
@@ -27,6 +28,11 @@ internal static class ComparisonTableBuilder
         }
 
         header.Add("Mean");
+
+        if(gens.Error)
+        {
+            header.Add("Error");
+        }
 
         if(gens.Gen0)
         {
@@ -61,6 +67,11 @@ internal static class ComparisonTableBuilder
         }
 
         row.Add(comparison.Mean?.Baseline.BeautifyTime());
+
+        if(gens.Error)
+        {
+            row.Add(comparison.Mean?.BaselineError.BeautifyTime());
+        }
 
         if(gens.Gen0)
         {
@@ -99,6 +110,11 @@ internal static class ComparisonTableBuilder
         }
 
         row.Add(_withDiff(comparison.Mean?.Target.BeautifyTime(), comparison.Mean));
+
+        if(gens.Error)
+        {
+            row.Add(comparison.Mean?.TargetError.BeautifyTime());
+        }
 
         if(gens.Gen0)
         {

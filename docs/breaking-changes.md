@@ -18,6 +18,7 @@ Runs that passed with 1.x can fail with 2.0.0, and a few that failed can pass: s
 - [The JSON status is text](#the-json-status-is-text)
 - [Noise is not a regression](#noise-is-not-a-regression)
 - [A threshold hit always fails `compare`](#a-threshold-hit-always-fails-compare)
+- [Tiny time differences are ignored](#tiny-time-differences-are-ignored)
 
 
 
@@ -342,4 +343,44 @@ pbreporter compare -b baseline -t target -tm 5% || { code=$?; [ $code -eq 3 ] ||
 
    See [Not failing the pipeline on a threshold hit](exit-codes.md#not-failing-the-pipeline-on-a-threshold-hit).
 3. **Your scripts read `2` as "there are warnings":** they now get `3` when a threshold was also hit.
+
+
+
+## Tiny time differences are ignored
+
+`compare` has a **noise floor**, on by default: a time difference below `0.3ns` doesn't hit a mean threshold.
+
+
+
+### Before and after
+
+A method going from 1.00 ns to 1.10 ns, with stable measurements, and `-tm 5%`:
+
+| | Result | Exit code |
+|---|--------|-----------|
+| 1.x, with `-ft` | `Mean threshold hit` | `3` |
+| 2.0.0 | `Mean threshold not applied to '...': the difference (0.1 ns) is below the noise floor (0.3 ns).` | `0`, or `2` with `--fail-on-warnings` |
+
+
+
+### How to proceed
+
+**To go on as before**, turn the floor off with `-nfm 0` (or `PBREPORTER_COMPARE__NOISE_FLOOR_MEAN=0`, or `noiseFloorMean: 0` in
+the configuration file):
+
+```bash
+pbreporter compare -b baseline -t target -tm 5% -nfm 0
+```
+
+`-nfm 0` only removes the floor. The [noise test](#noise-is-not-a-regression) stays on, so it isn't the same as 1.x.
+
+See [why the default is 0.3 ns](commands/compare.md#noise-floor).
+
+
+
+### Also in the output
+
+The console and Markdown tables of `compare` and `gate` have a new `Error` column, when the reports have it, so scripts
+that read those tables by position have to be adjusted. The JSON reports only gain fields: `Mean.BaselineError` and
+`Mean.TargetError` in `compare`, and `MeanError` in `gate`.
 
