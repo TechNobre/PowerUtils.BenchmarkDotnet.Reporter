@@ -52,6 +52,29 @@ public sealed class CompareHandlerTests
 
 
     [Fact]
+    public void When_Both_Sides_Have_Measurements_Should_Test_The_Noise_Of_The_Time()
+    {
+        // Arrange
+        _baselineBenchmarks = [new() { FullName = "N.T.M", Statistics = new() { Mean = 2.5m, OriginalValues = [1, 2, 3, 4] } }];
+        _targetBenchmarks = [new() { FullName = "N.T.M", Statistics = new() { Mean = 6.5m, OriginalValues = [5, 6, 7, 8] } }];
+
+
+        // Act
+        _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"]
+        });
+
+
+        // Assert
+        _exporter
+            .Received()
+            .Generate(Arg.Is<ComparerReport>(i => Math.Abs(i.Comparisons[0].Mean!.PValue!.Value - 0.0285714) < 0.000001), Arg.Any<string>());
+    }
+
+    [Fact]
     public void When_Have_Baseline_And_Target_Equivalent_Shouldnt_Generate_Warning()
     {
         // Arrange

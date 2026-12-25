@@ -253,6 +253,15 @@ Each test data folder typically contains the following files:
 - **Purpose**: A copy of `report-30`, edited by hand: BenchmarkDotNet `0.15.1` instead of `0.15.8` and `HasAttachedDebugger` set to `true`
 - **Expected**: `compare` against `report-30` warns about each difference for each of the 3 benchmarks; `gate` warns about the debugger
 
+### 📊 `report-39` and `report-40` - Measurement Noise
+- **File**: `Demo.Benchmarks.NoisyBenchmarks-report-full.json`
+- **Purpose**: Test the noise check. Copies of `report-36` with the measured values and the statistics derived from them edited by hand; other fields, such as the confidence interval and percentiles, are the original ones
+
+| Method  | `report-39` values (ns)  | `report-40` values (ns)  | Expected in `compare -tm 5%` |
+|---------|--------------------------|--------------------------|------------------------------|
+| Noisy   | 62, 75, 180, 48, 135     | 70, 98, 160, 52, 150     | Warning, not significant     |
+| FewRuns | 19, 20, 21               | 23, 24, 25               | Threshold hit and warning    |
+
 ### 📄 `config-mistakes.yml` - A Configuration With Mistakes
 - **File**: `config-mistakes.yml`
 - **Purpose**: A `gates:` section (instead of `gate:`) and `thresholds` written as a mapping (instead of a list). Both are ignored with a warning, see [Ignored Settings](configuration.md#ignored-settings)

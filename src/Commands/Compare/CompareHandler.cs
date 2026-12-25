@@ -159,7 +159,10 @@ public sealed class CompareHandler(
 
             Mean = MetricComparison.CalculateExecutionTime(
                 baselineBenchmark?.Statistics?.Mean,
-                targetBenchmark?.Statistics?.Mean),
+                targetBenchmark?.Statistics?.Mean,
+                MannWhitneyTest.PValue(
+                    baselineBenchmark?.Statistics?.OriginalValues,
+                    targetBenchmark?.Statistics?.OriginalValues)),
 
             Gen0Collections = MetricComparison.CalculateGarbageCollectionOperations(
                 baselineBenchmark?.Memory?.Gen0Collections,

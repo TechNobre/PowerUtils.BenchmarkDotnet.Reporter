@@ -189,6 +189,8 @@ Compares two benchmark reports and generates a report with the differences.
 pbreporter compare -b baseline-full.json -t target-full.json
 ```
 
+> **Time differences are tested with the Mann-Whitney U test (p < 0.05):** a `--threshold-mean` is hit only when the difference is above it **and** isn't just measurement noise. [How it works](docs/commands/compare.md#measurement-noise).
+
 For the full option reference, threshold syntax, usage examples, output metrics, and exit codes,
 see the [`compare` Command Reference](docs/commands/compare.md).
 

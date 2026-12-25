@@ -6,7 +6,7 @@
 
 ## 2.0.0
 
-Runs that passed with 1.x can fail with 2.0.0.
+Runs that passed with 1.x can fail with 2.0.0, and a few that failed can pass: see [Noise is not a regression](#noise-is-not-a-regression).
 
 - [A failed benchmark fails the run](#a-failed-benchmark-fails-the-run)
 - [A change from zero is a regression](#a-change-from-zero-is-a-regression)
@@ -16,6 +16,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 - [Memory units are 1024 based](#memory-units-are-1024-based)
 - [More environment checks](#more-environment-checks)
 - [The JSON status is text](#the-json-status-is-text)
+- [Noise is not a regression](#noise-is-not-a-regression)
 
 
 
@@ -188,4 +189,122 @@ between words.
 
 1. **Your scripts read the JSON report:** compare the text instead of the number, for example `.Mean.Status == "WORSE"` instead of `.Mean.Status == 1`.
 2. **You store old JSON reports and mix them with new ones:** convert the numbers with the table above.
+
+
+
+## Noise is not a regression
+
+This applies to the time thresholds (`--threshold-mean`) of `compare`.
+
+
+
+### The problem
+
+BenchmarkDotNet measures each benchmark several times. Versions 1.x compared only the means of those values. When the
+values vary a lot, two runs of the **same code** can have quite different means, and the run failed.
+
+
+
+### The new rule
+
+A time threshold, global or scoped, in `%` or in time units, is hit when **both** are true:
+
+1. The difference between the means is above the threshold (as before).
+2. The Mann-Whitney U test says that the two sets of values differ: two-sided, p < 0.05, fixed.
+
+The test asks "is there a difference?", not "is the difference above the threshold?". The threshold still applies to
+the mean.
+
+The test uses the time of every iteration of both runs, and doesn't assume that times are normally distributed, which
+benchmark times rarely are.
+
+
+
+### Before and after
+
+Two runs of a noisy benchmark:
+
+| | Measured values (ns) | Mean |
+|---|----------------------|------|
+| Baseline | 62, 75, 180, 48, 135 | 100 |
+| Target | 70, 98, 160, 52, 150 | 106 |
+
+```bash
+pbreporter compare -b baseline.json -t target.json -tm 5% -ft
+```
+
+**1.x**, exit code `3`:
+
+```text
+Mean threshold hit for 'Demo.Benchmarks.NoisyBenchmarks.Noisy'
+```
+
+**2.0.0** (p = 0.841), exit code `0`, or `2` with `--fail-on-warnings`:
+
+```text
+Mean threshold not applied to 'Demo.Benchmarks.NoisyBenchmarks.Noisy': the difference is not significant (p = 0.841).
+```
+
+A real regression still fails. These are two jobs of the same benchmark, before and after a change:
+
+| Job | Baseline | Target | Difference | Values | p | 1.x | 2.0.0 |
+|-----|----------|--------|------------|--------|---|-----|-------|
+| `Long` | 20.19 ns | 21.83 ns | +8.12% | 10 and 10 | 0.00001 | hit | hit |
+| `Short` | 15.76 ns | 18.71 ns | +18.72% | 5 and 5 | 0.008 | hit | hit |
+
+
+
+### Too few measurements
+
+With few values the test can never reach p < 0.05, even when every new value is above every old one:
+
+| Values on each side | Smallest possible p | Can be tested |
+|---------------------|---------------------|---------------|
+| 1 (dry run) | 1 | No |
+| 3 (`ShortRun`) | 0.10 | No |
+| 4 | 0.029 | Yes |
+| 5 | 0.008 | Yes |
+
+Treating these as "not significant" would let real regressions pass. So the threshold still counts, as in 1.x, with a
+warning: `Noise of '...' wasn't checked: there are too few measurements.` The same happens with a report that doesn't
+have the time of each iteration.
+
+
+
+### Exit codes with `--fail-on-threshold-hit`
+
+| Case | 1.x | 2.0.0 |
+|------|-----|-------|
+| Above the threshold and significant | `3` | `3` |
+| Above the threshold, not significant | `3` | `0` |
+| Above the threshold, not significant, with `--fail-on-warnings` | `3` | `2` |
+| Above the threshold, too few measurements | `3` | `3` |
+| Above the threshold, too few measurements, with `--fail-on-warnings` | `3` | `2` |
+
+Without `--fail-on-threshold-hit`, but with `--fail-on-warnings`, a benchmark above the threshold with too few
+measurements now exits with `2` instead of `0`.
+
+
+
+### How to proceed
+
+1. **You want to catch small regressions in noisy benchmarks:** the test needs more values. Increase the iterations or
+   the launches of the BenchmarkDotNet job.
+2. **You use `ShortRun` or a dry run with `--fail-on-warnings`:** there are new warnings. A job with 4
+   iterations or more can be tested.
+3. **You want the run to fail when the result is inconclusive:** use `--fail-on-warnings`. It also fails on the other
+   warnings.
+4. **You read the JSON report:** `Mean` has a new `PValue` field, present when the noise could be tested.
+
+
+
+### Why there is no option to turn it off
+
+An option to turn it off was considered and left out:
+
+- Comparing only the means is the problem this change fixes. An option to go back would likely be used to turn a failed
+  run green, and the noise would return without anyone noticing.
+- The cases the test can't handle are already covered: with too few measurements the threshold counts, with a warning.
+- Every option has to be supported in the command line, environment variables and configuration file.
+- It can be added later without breaking anything, if there is a real need. Removing it later would break.
 
