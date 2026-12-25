@@ -207,6 +207,19 @@ Each test data folder typically contains the following files:
 
 ---
 
+### 📊 `report-35` - Parameterized Benchmark without Memory Data
+- **File**: `Demo.Benchmarks.RepeatBenchmarks-report-full.json`
+- **Environment**: Same as `report-30`, without `MemoryDiagnoser`
+
+| Method            | Mean     |
+|-------------------|----------|
+| Repeat(Size: 1)   | 7.86 ns  |
+| Repeat(Size: 10)  | 9.96 ns  |
+
+**Best for**: Testing rules on parameterized benchmarks, and thresholds that can't be checked
+
+---
+
 ### 📄 `config.yml` - YAML Configuration File Fixture
 - **File**: `config.yml`
 - **Purpose**: A `compare:` YAML config section (global and scoped `thresholds`, `formats`) pointing at `report-01`/`report-02`, used as the literal example backing [Configuration](configuration.md)'s config-file walkthrough

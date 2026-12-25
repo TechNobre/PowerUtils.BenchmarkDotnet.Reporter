@@ -10,6 +10,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 
 - [A failed benchmark fails the run](#a-failed-benchmark-fails-the-run)
 - [A change from zero is a regression](#a-change-from-zero-is-a-regression)
+- [Nothing checked is no longer success](#nothing-checked-is-no-longer-success)
 
 
 
@@ -57,3 +58,27 @@ You can now also use `-ta 0b` (and `0%` in `compare`), which 1.x rejected as inv
 
 1. **A new allocation hit:** remove the allocation, or give that benchmark its own budget, for example `-ta "MyNamespace.MyClass.MyMethod=100b"`. An absolute budget replaces the percentage rule for that benchmark.
 2. **You read the JSON output:** expect `0` where a GC metric had `null`, and the new `Status` values.
+
+
+
+## Nothing checked is no longer success
+
+| What changed | 1.x | 2.0.0 |
+|--------------|-----|-------|
+| Report without benchmarks | Exit code `0` | Error, exit code `1` |
+| Threshold rule that matches no benchmark | Silent | Warning |
+| Matched benchmark without the metric (for example `-ta` without `MemoryDiagnoser`) | Silent | Warning |
+| Benchmark removed or renamed in `compare` | Silent | Warning |
+| Rule without parameters, such as `N.T.Method`, and parameterized benchmarks | Matched none of them | Matches all of them |
+
+Warnings only change the exit code with `--fail-on-warnings`. In `compare`, warnings take priority over threshold hits, so a run that exited with `3` can now exit with `2`.
+
+
+
+### How to proceed
+
+1. **`No benchmarks found`:** check the path, and that BenchmarkDotNet produced results.
+2. **A rule matched no benchmark:** fix the pattern or remove the rule. If you only run some benchmarks (`--filter`), this warning is expected.
+3. **A value wasn't checked:** add `[MemoryDiagnoser]`, or remove the allocation threshold for that benchmark.
+4. **A benchmark was removed on purpose:** update the baseline.
+5. **New threshold hits on parameterized benchmarks:** the rule was not being applied before. Set the budget you want, with or without parameters.

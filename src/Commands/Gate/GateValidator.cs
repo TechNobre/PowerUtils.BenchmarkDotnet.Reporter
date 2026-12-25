@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
 using BenchmarkReport = PowerUtils.BenchmarkDotnet.Reporter.Common.Models.BenchmarkReport;
@@ -55,6 +56,7 @@ public sealed class GateValidator : IGateValidator
             }
 
             var resolved = ThresholdResolver.Resolve(rules, parse);
+            report.Warnings.AddRange(ThresholdResolver.FindUnmatchedRules(resolved, report.Results.Select(r => r.FullName).ToList(), label));
 
             foreach(var result in report.Results)
             {
@@ -66,6 +68,12 @@ public sealed class GateValidator : IGateValidator
                 }
 
                 var metric = metricSelector(result);
+
+                if(metric is null)
+                {
+                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, result.FullName));
+                    continue;
+                }
 
                 if(metric > best.Value.Value)
                 {

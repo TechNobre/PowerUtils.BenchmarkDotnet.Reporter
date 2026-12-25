@@ -11,7 +11,7 @@
 | Code | Meaning |
 |------|---------|
 | `0` | Success - no issues detected |
-| `1` | Generic error, such as invalid configuration, missing files, or invalid threshold values, or a benchmark that failed to run (in the `gate` input or the `compare` target) |
+| `1` | Generic error, such as invalid configuration, missing files, or invalid threshold values, a report without benchmarks, or a benchmark that failed to run (in the `gate` input or the `compare` target) |
 | `2` | Warnings detected when `--fail-on-warnings` is enabled |
 | `3` | Performance thresholds exceeded |
 

@@ -76,7 +76,7 @@ public sealed class ReadBenchmarkReportsTests : IDisposable
     }
 
     [Fact]
-    public void When_Json_Doesnt_Have_Benchmarks_Property_Should_Return_Empty_List()
+    public void When_Json_Doesnt_Have_Benchmarks_Property_Should_Throw_DomainException()
     {
         // Arrange
         var filePath = Path.Combine(_tempDirectory, $"{Guid.NewGuid()}{BenchmarkReportLoader.REPORT_FILE_ENDS}");
@@ -90,10 +90,11 @@ public sealed class ReadBenchmarkReportsTests : IDisposable
 
 
         // Act
-        var act = BenchmarkReportLoader.ReadBenchmarkReports(filePath);
+        Action act = () => BenchmarkReportLoader.ReadBenchmarkReports(filePath);
 
 
         // Assert
-        act.Should().BeEmpty();
+        act.Should().Throw<DomainException>()
+            .WithMessage("No benchmarks found in*");
     }
 }

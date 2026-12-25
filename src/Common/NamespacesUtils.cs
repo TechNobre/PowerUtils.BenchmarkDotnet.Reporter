@@ -49,7 +49,9 @@ public static class NamespacesUtils
 
         if(pattern[^1] != WILDCARD)
         {
-            return pattern.EquivalentTo(fullName);
+            // Without parameters, the pattern also names every variant of a parameterized method: 'M' matches 'M(Size: 10)'
+            return pattern.EquivalentTo(fullName)
+                || fullName.StartsWith($"{pattern}(", StringComparison.InvariantCultureIgnoreCase);
         }
 
         var prefix = pattern[..^1];
@@ -57,8 +59,16 @@ public static class NamespacesUtils
         return fullName.StartsWith(prefix, StringComparison.InvariantCultureIgnoreCase);
     }
 
+    // Exact patterns beat wildcards, and one naming the parameters beats one naming only the method
     public static int GetSpecificity(string pattern)
-        => pattern[^1] == WILDCARD
-            ? pattern.Length - 1
-            : int.MaxValue;
+    {
+        if(pattern[^1] == WILDCARD)
+        {
+            return pattern.Length - 1;
+        }
+
+        return pattern.Contains('(')
+            ? int.MaxValue
+            : int.MaxValue - 1;
+    }
 }

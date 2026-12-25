@@ -14,6 +14,7 @@ pbreporter gate -i benchmark-report.json -tm 500ms -ta 10kb
 - [Example of usage](#example-of-usage)
 - [Output Metrics](#output-metrics)
 - [Failed Benchmarks](#failed-benchmarks)
+- [Unchecked Benchmarks and Rules](#unchecked-benchmarks-and-rules)
 - [Error Handling Options](#error-handling-options)
 
 
@@ -40,6 +41,8 @@ See [Threshold Units](../threshold-units.md#threshold-units) for supported thres
 * `<pattern>=<value>`: applies only to benchmarks whose full name (`Namespace.Type.Method`) matches `<pattern>`.
 
 A pattern is either an exact full name (e.g. `DemoApi.Controllers.CreateController.Create`), or a prefix ending in `*` (e.g. `DemoApi.Controllers.CreateController.*` for every method in that class, or `DemoApi.*` for everything under that namespace). `*` is only allowed as the very last character of a pattern.
+
+An exact name without parameters also matches every variant of a parameterized benchmark: `N.T.Method` matches `N.T.Method(Size: 1)` and `N.T.Method(Size: 10)`. A rule that includes the parameters is more specific and wins.
 
 When more than one rule matches the same benchmark, the **most specific** one wins: an exact match beats any wildcard, and among wildcards the one with the longer literal prefix wins. This lets you set a loose default and tighten it for specific namespaces, classes, or methods:
 
@@ -138,6 +141,15 @@ BenchmarkDotNet writes no statistics for a benchmark it couldn't measure, for ex
 > **Breaking change in 2.0.0:** versions 1.x passed these runs (without `MemoryDiagnoser`) or rejected the whole report (with it). To get a passing run, fix the benchmark or leave it out of the BenchmarkDotNet run. See [Breaking Changes](../breaking-changes.md).
 
 
+
+## Unchecked Benchmarks and Rules
+
+A report without any benchmark (an empty list, or a `.json` file that isn't a BenchmarkDotNet report) is an error: exit code `1`.
+
+These cases are warnings, so they exit with code `2` when `--fail-on-warnings` is enabled:
+
+- A threshold rule matches no benchmark with results
+- A benchmark matched by a rule has no value for the metric (for example `-ta` without `MemoryDiagnoser`)
 
 ## Error Handling Options
 

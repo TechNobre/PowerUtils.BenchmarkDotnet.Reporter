@@ -258,4 +258,55 @@ public sealed class EvaluateThresholdsTests
         // Assert
         report.HitThresholds.Should().BeEmpty();
     }
+
+    [Fact]
+    public void When_A_Rule_Matches_No_Benchmark_Should_Warn()
+    {
+        // Arrange
+        var report = new GateReport();
+        report.Results.Add(_result("N.T.Method", mean: 10));
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _rules(("N.Typo*", "1ns")), _none);
+
+
+        // Assert
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().Be("Mean threshold rule 'N.Typo*' matched no benchmark with results.");
+    }
+
+    [Fact]
+    public void When_A_Matched_Benchmark_Lacks_The_Metric_Should_Warn()
+    {
+        // Arrange
+        var report = new GateReport();
+        report.Results.Add(_result("N.T.Method", mean: 10));
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _none, _global("1kb"));
+
+
+        // Assert
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().Be("Allocation of 'N.T.Method' wasn't checked: there is no value to compare.");
+    }
+
+    [Fact]
+    public void When_A_Rule_Matches_Only_One_Of_The_Benchmarks_Should_Not_Warn()
+    {
+        // Arrange
+        var report = new GateReport();
+        report.Results.Add(_result("N.T.First", mean: 10));
+        report.Results.Add(_result("N.T.Second", mean: 10));
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _rules(("N.T.First", "1s")), _none);
+
+
+        // Assert
+        report.Warnings.Should().BeEmpty();
+    }
 }
