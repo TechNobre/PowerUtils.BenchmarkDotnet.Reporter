@@ -10,6 +10,13 @@ on:
       - main
 
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+
 env:
   COVERAGE_REPORT_DIRECTORY: 'CodeCoverageReports'
 
@@ -21,14 +28,12 @@ env:
   NUGET_XMLDOC_MODE: skip # Disable NuGet XML documentation generation
 
 
-permissions: {}
-
-
 jobs:
 
   test-project:
     name: "Test project"
     runs-on: ubuntu-22.04
+    timeout-minutes: 10
     permissions:
       contents: read
       issues: read

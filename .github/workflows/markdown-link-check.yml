@@ -16,11 +16,16 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 
 jobs:
   markdown-link-check:
     name: "Markdown link check"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
 
