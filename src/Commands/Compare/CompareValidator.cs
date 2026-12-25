@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
@@ -172,7 +173,7 @@ public sealed class CompareValidator : ICompareValidator
             return true;
         }
 
-        report.Warnings.Add(FormattableString.Invariant(
+        report.Warnings.Add(string.Create(CultureInfo.InvariantCulture,
             $"Mean threshold not applied to '{name}': the difference is not significant (p = {metric.PValue:0.###})."));
         return false;
     }
