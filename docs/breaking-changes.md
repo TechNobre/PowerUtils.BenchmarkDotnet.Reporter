@@ -13,6 +13,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 - [Nothing checked is no longer success](#nothing-checked-is-no-longer-success)
 - [Every job is checked](#every-job-is-checked)
 - [Ignored settings are reported](#ignored-settings-are-reported)
+- [Memory units are 1024 based](#memory-units-are-1024-based)
 
 
 
@@ -120,4 +121,29 @@ Warnings only change the exit code with `--fail-on-warnings`. See [Ignored Setti
 
 1. **A misspelled variable or section:** fix the name. The threshold it sets was not being checked, so new hits can appear.
 2. **Your own variable starts with `PBREPORTER_`:** rename it.
+
+
+
+## Memory units are 1024 based
+
+The thresholds used 1 KB = 1000 B, while the reports used 1 KB = 1024 B. So a benchmark shown as `9.863 KB` (10 100 B) hit `-ta 10kb`. Both now use 1024.
+
+| Threshold | 1.x | 2.0.0 |
+|-----------|-----|-------|
+| `10kb` | 10 000 B | 10 240 B |
+| `10mb` | 10 000 000 B | 10 485 760 B |
+| `1gb` | 1 000 000 000 B | 1 073 741 824 B |
+
+This applies to `-ta`, the `PBREPORTER_` variables and the config file, in `compare` and `gate`. Time thresholds, `b` and `%` don't change.
+
+Budgets in `kb`, `mb` or `gb` are now looser (2.4%, 4.9% and 7.4%), so a run that failed by a small margin can pass.
+
+
+
+### How to proceed
+
+1. **To keep exactly the same limit,** write it in bytes: `10kb` becomes `10000b`, `10mb` becomes `10000000b`.
+2. **You chose the budget by reading a report** (for example `10kb` for a benchmark shown as `9.8 KB`): keep it, it now means what you read.
+3. **You want the new units with the same strictness:** divide by 1.024 for `kb` (`10kb` becomes `9.765kb`), by 1.048576 for `mb`.
+4. **Check what changes:** search your pipelines, `pbreporter.yml` and `PBREPORTER_` variables for `kb`, `mb` and `gb`.
 

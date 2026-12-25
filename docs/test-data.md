@@ -108,6 +108,8 @@ Each test data folder typically contains the following files:
 | GenerateArray  | 17.952 μs | 21.547 KB |
 | GenerateString | 1.457 ms  | 33.313 MB |
 
+- **Memory units**: `ArrayProcessorBenchmarks` allocates 22064 B (`21.547 KB`), so `-ta 21.6kb` passes and `-ta 21.5kb` is a hit
+
 **Best for**: Testing multi-benchmark scenarios, complex project structures, baseline for report-11
 
 ---

@@ -6,7 +6,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Commands.Gate.Models;
 public sealed class MemoryThresholdTests
 {
     [Theory]
-    [InlineData("1MB", 1_000_000)]
+    [InlineData("1MB", 1_048_576)]
     public void From_Text_To_MemoryThreshold(string value, decimal expectedValue)
     {
         // Arrange & Act
@@ -29,7 +29,7 @@ public sealed class MemoryThresholdTests
 
 
         // Assert
-        act.Should().Be(124000);
+        act.Should().Be(126_976);
     }
 
     [Theory]

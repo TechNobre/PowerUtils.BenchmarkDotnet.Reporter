@@ -58,6 +58,9 @@ public static class NumericUnitParser
         };
     }
 
+    // 1024, as BenchmarkDotNet and the reports of this tool, so a budget means what the report shows
+    private const int KILOBYTE = 1024;
+
     public static bool TryConvertMemoryToBytes(decimal value, string unit, out decimal bytes)
     {
         bytes = value;
@@ -65,9 +68,9 @@ public static class NumericUnitParser
         return unit.ToLowerInvariant() switch
         {
             "b" => true,
-            "kb" => _tryMultiply(value, 1_000, out bytes),
-            "mb" => _tryMultiply(value, 1_000_000, out bytes),
-            "gb" => _tryMultiply(value, 1_000_000_000, out bytes),
+            "kb" => _tryMultiply(value, KILOBYTE, out bytes),
+            "mb" => _tryMultiply(value, KILOBYTE * KILOBYTE, out bytes),
+            "gb" => _tryMultiply(value, KILOBYTE * KILOBYTE * KILOBYTE, out bytes),
             _ => false,
         };
     }
