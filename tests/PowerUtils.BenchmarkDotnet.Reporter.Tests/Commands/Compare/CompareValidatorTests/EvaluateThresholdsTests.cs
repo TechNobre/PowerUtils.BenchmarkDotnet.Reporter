@@ -413,4 +413,71 @@ public sealed class EvaluateThresholdsTests
         // Assert
         report.HitThresholds.Should().BeEmpty();
     }
+
+    [Fact]
+    public void When_A_Rule_Matches_No_Benchmark_Should_Warn()
+    {
+        // Arrange
+        var report = _reportWith(10, 10, 40, 40);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _rules(("N.Typo*", "1ns")), _none);
+
+
+        // Assert
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().Be("Mean threshold rule 'N.Typo*' matched no benchmark with results.");
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(40, null)]
+    [InlineData(null, 40)]
+    public void When_A_Matched_Benchmark_Lacks_The_Metric_Should_Warn(int? baselineBytes, int? targetBytes)
+    {
+        // Arrange
+        var report = _reportWith(10, 10, baselineBytes, targetBytes);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _none, _global("1kb"));
+
+
+        // Assert
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().Be("Allocation of 'N.T.Method' wasn't checked: there is no value to compare.");
+    }
+
+    [Theory]
+    [InlineData(null, 10)] // New
+    [InlineData(10, null)] // Removed
+    public void When_The_Benchmark_Is_Only_On_One_Side_Should_Not_Warn(int? baselineMean, int? targetMean)
+    {
+        // Arrange
+        var report = _reportWith(baselineMean, targetMean, null, null);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("1s"), _global("1kb"));
+
+
+        // Assert
+        report.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_A_Rule_Is_Overridden_By_A_More_Specific_One_Should_Not_Warn()
+    {
+        // Arrange
+        var report = _reportWith(10, 10, 40, 40);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _rules(("*", "1s"), ("N.T.Method", "2s")), _none);
+
+
+        // Assert
+        report.Warnings.Should().BeEmpty();
+    }
 }

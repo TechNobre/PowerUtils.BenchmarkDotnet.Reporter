@@ -26,6 +26,12 @@ public static class BenchmarkReportLoader
             benchmarks.Add(benchmark);
         }
 
+        // With nothing to check, a successful run would only hide a wrong path or a run that produced no results
+        if(benchmarks.Count == 0)
+        {
+            throw new DomainException($"No benchmarks found in '{path}'.");
+        }
+
         return benchmarks;
     }
 

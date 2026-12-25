@@ -5,14 +5,14 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Common.NamespacesUtilsTests;
 public sealed class GetSpecificityTests
 {
     [Fact]
-    public void GetSpecificity_ExactPattern_ShouldReturn_MaxValue()
+    public void GetSpecificity_ExactPattern_ShouldReturn_OneBelowMaxValue()
     {
         // Act
         var result = NamespacesUtils.GetSpecificity("Demo.Benchmarks.ArrayProcessorBenchmarks.Method");
 
 
         // Assert
-        result.Should().Be(int.MaxValue);
+        result.Should().Be(int.MaxValue - 1);
     }
 
     [Fact]
@@ -27,5 +27,15 @@ public sealed class GetSpecificityTests
         shortPattern.Should().Be("Demo.".Length);
         longPattern.Should().Be("Demo.Benchmarks.ArrayProcessorBenchmarks.".Length);
         longPattern.Should().BeGreaterThan(shortPattern);
+    }
+
+    [Fact]
+    public void When_Comparing_Specificity_Should_Prefer_Parameters_Then_Method_Then_Wildcard()
+    {
+        // Act & Assert
+        NamespacesUtils.GetSpecificity("N.T.M(Size: 10)")
+            .Should().BeGreaterThan(NamespacesUtils.GetSpecificity("N.T.M"));
+        NamespacesUtils.GetSpecificity("N.T.M")
+            .Should().BeGreaterThan(NamespacesUtils.GetSpecificity("N.T.M(Size: *"));
     }
 }

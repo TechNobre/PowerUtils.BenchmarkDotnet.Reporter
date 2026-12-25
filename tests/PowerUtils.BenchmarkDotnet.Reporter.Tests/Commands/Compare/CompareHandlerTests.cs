@@ -87,6 +87,7 @@ public sealed class CompareHandlerTests
     {
         // Arrange
         _baselineBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
+        _targetBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
         var expectedMessage = Guid.NewGuid().ToString();
 
         _validator
@@ -115,6 +116,7 @@ public sealed class CompareHandlerTests
     {
         // Arrange
         _baselineBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
+        _targetBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
         var expectedMessage = Guid.NewGuid().ToString();
 
         _validator
@@ -989,5 +991,31 @@ public sealed class CompareHandlerTests
 
         // Assert
         act.Should().Be(Constants.ExitCodes.ERROR);
+    }
+
+    [Fact]
+    public void When_A_Baseline_Benchmark_Is_Not_In_The_Target_Should_Warn()
+    {
+        // Arrange
+        _baselineBenchmarks = [new() { FullName = "Gone", Statistics = new() { Mean = 12 } }];
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"],
+            FailOnWarnings = true
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.WARNING);
+        _exporter
+            .Received()
+            .Generate(
+                Arg.Is<ComparerReport>(i => i.Warnings.Single() == "Benchmark 'Gone' is in the baseline but not in the target."),
+                Arg.Any<string>());
     }
 }

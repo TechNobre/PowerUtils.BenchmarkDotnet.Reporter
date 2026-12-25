@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
@@ -100,6 +101,7 @@ public sealed class CompareValidator : ICompareValidator
             }
 
             var resolved = ThresholdResolver.Resolve(rules, parse);
+            report.Warnings.AddRange(ThresholdResolver.FindUnmatchedRules(resolved, report.Comparisons.Select(c => c.FullName).ToList(), label));
 
             foreach(var comparison in report.Comparisons)
             {
@@ -110,14 +112,26 @@ public sealed class CompareValidator : ICompareValidator
                     continue;
                 }
 
+                // A new benchmark has nothing to be compared with, and a removed one is already warned about
+                if(comparison.Mean?.Status is ComparisonStatus.New or ComparisonStatus.Removed)
+                {
+                    continue;
+                }
+
                 var metric = metricSelector(comparison);
+
+                if(metric?.Diff is null)
+                {
+                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, comparison.FullName));
+                    continue;
+                }
 
                 // If the threshold is a percentage, the validation is done against the percentage difference;
                 // otherwise it's validated against the absolute difference
                 var exceeded = best.Value.IsPercentage
                     // There is no percentage when the baseline is 0, and any growth is above every percentage
-                    ? metric?.DiffPercentage > best.Value.Value || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 })
-                    : metric?.Diff > best.Value.Value;
+                    ? metric.DiffPercentage > best.Value.Value || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 })
+                    : metric.Diff > best.Value.Value;
 
                 if(exceeded)
                 {

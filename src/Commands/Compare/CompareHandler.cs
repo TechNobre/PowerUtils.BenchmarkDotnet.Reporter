@@ -68,6 +68,12 @@ public sealed class CompareHandler(
                 continue;
             }
 
+            // A renamed or deleted benchmark would otherwise drop out of every check unnoticed
+            if(targetBenchmark is null)
+            {
+                report.Warnings.Add($"Benchmark '{baselineBenchmark.FullName}' is in the baseline but not in the target.");
+            }
+
             var validationMessages = _validator.ValidateHostEnvironment(baselineBenchmark, targetBenchmark);
             if(validationMessages?.Count > 0)
             {

@@ -27,4 +27,13 @@ public static class ThresholdResolver
             .Where(rule => NamespacesUtils.IsMatch(rule.Pattern, fullName))
             .Select(rule => (ResolvedThreshold?)rule)
             .FirstOrDefault();
+
+    // A rule that matches nothing is most likely a typo, or names a benchmark that didn't run
+    public static IEnumerable<string> FindUnmatchedRules(IReadOnlyList<ResolvedThreshold> rules, IReadOnlyCollection<string?> fullNames, string label)
+        => rules
+            .Where(rule => !fullNames.Any(fullName => NamespacesUtils.IsMatch(rule.Pattern, fullName)))
+            .Select(rule => $"{label} threshold rule '{rule.Pattern}' matched no benchmark with results.");
+
+    public static string NotCheckedMessage(string label, string? fullName)
+        => $"{label} of '{fullName}' wasn't checked: there is no value to compare.";
 }

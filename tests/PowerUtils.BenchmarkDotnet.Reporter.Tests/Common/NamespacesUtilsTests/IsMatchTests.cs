@@ -37,4 +37,20 @@ public sealed class IsMatchTests
         // Assert
         result.Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("N.T.M", "N.T.M(Size: 10)", true)]
+    [InlineData("n.t.m", "N.T.M(Size: 10)", true)]
+    [InlineData("N.T.M(Size: 10)", "N.T.M(Size: 10)", true)]
+    [InlineData("N.T.M(Size: 1)", "N.T.M(Size: 10)", false)]
+    [InlineData("N.T.M", "N.T.Much(Size: 10)", false)]
+    public void When_Matching_A_Parameterized_Benchmark_Should_Accept_The_Method_Name(string pattern, string fullName, bool expected)
+    {
+        // Act
+        var act = NamespacesUtils.IsMatch(pattern, fullName);
+
+
+        // Assert
+        act.Should().Be(expected);
+    }
 }
