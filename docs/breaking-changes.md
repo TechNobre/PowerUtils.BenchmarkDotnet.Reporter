@@ -12,6 +12,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 - [A change from zero is a regression](#a-change-from-zero-is-a-regression)
 - [Nothing checked is no longer success](#nothing-checked-is-no-longer-success)
 - [Every job is checked](#every-job-is-checked)
+- [Ignored settings are reported](#ignored-settings-are-reported)
 
 
 
@@ -102,3 +103,21 @@ Warnings only change the exit code with `--fail-on-warnings`. In `compare`, warn
 2. **`has different results for the same job`:** the folder has more than one run. Clean `BenchmarkDotNet.Artifacts` before running, or point to one run.
 3. **`has different results that can't be told apart`:** two parameter values have the same text. Override `ToString()` in the parameter type.
 4. **Scripts that read the table:** a `Job` column appears when a benchmark has several jobs.
+
+
+
+## Ignored settings are reported
+
+| What changed | 1.x | 2.0.0 |
+|--------------|-----|-------|
+| Unknown `PBREPORTER_` variable, unknown section in the config file, or a setting with the wrong shape | Silent | Warning |
+
+Warnings only change the exit code with `--fail-on-warnings`. See [Ignored Settings](configuration.md#ignored-settings).
+
+
+
+### How to proceed
+
+1. **A misspelled variable or section:** fix the name. The threshold it sets was not being checked, so new hits can appear.
+2. **Your own variable starts with `PBREPORTER_`:** rename it.
+

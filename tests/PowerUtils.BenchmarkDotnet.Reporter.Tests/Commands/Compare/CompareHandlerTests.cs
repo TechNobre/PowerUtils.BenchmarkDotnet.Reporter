@@ -1044,4 +1044,31 @@ public sealed class CompareHandlerTests
         // Assert
         report!.Comparisons.Select(c => c.Job).Should().Equal(first, second);
     }
+
+    [Fact]
+    public void When_The_Configuration_Has_Warnings_Should_Add_Them_To_The_Report()
+    {
+        // Arrange
+        ComparerReport? report = null;
+        _exporter.When(e => e.Generate(Arg.Any<ComparerReport>(), Arg.Any<string>()))
+            .Do(call => report = call.Arg<ComparerReport>());
+
+        var handler = new CompareHandler(_ => [], _validator, _serviceProvider);
+
+
+        // Act
+        var act = handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"],
+            FailOnWarnings = true,
+            ConfigurationWarnings = ["ignored setting"]
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.WARNING);
+        report!.Warnings.Should().Contain("ignored setting");
+    }
 }

@@ -28,6 +28,7 @@ public sealed class GateHandler(
         var benchmarks = _readBenchmarks(options.Input);
 
         var report = new GateReport();
+        report.Warnings.AddRange(options.ConfigurationWarnings);
         foreach(var benchmark in benchmarks)
         {
             if(benchmark.HasFailed())

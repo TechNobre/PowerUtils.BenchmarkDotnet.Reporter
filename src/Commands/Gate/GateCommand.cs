@@ -25,7 +25,8 @@ public sealed class GateCommand(GateHandler handler) : ICommandModule
         {
             var configFilePath = parser.GetValue(GlobalOptions.ConfigOption);
             var configuration = ConfigurationLoader.Load(configFilePath);
-            return handler.Execute(GateOptions.Parse(parser, configuration.Gate));
+            var options = GateOptions.Parse(parser, configuration.Gate) with { ConfigurationWarnings = configuration.Warnings };
+            return handler.Execute(options);
         }));
 
         return gateCommand;

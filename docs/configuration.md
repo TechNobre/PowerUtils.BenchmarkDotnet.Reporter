@@ -7,6 +7,7 @@ Options exposed through a command's configuration section can be set three ways:
 - [Precedence](#precedence)
 - [Environment Variables](#environment-variables)
 - [Configuration File](#configuration-file)
+- [Ignored Settings](#ignored-settings)
 
 
 
@@ -139,3 +140,19 @@ pbreporter gate
 > Note: With the file above and no other options, `-i` is read from the file (`benchmark-report.json`), and every benchmark is checked against `500ms`/`10kb`, except `DemoApi.*` methods (`100ms`) and `DemoApi.Controllers.CreateController.Create` specifically (`5kb` allocation, `100ms` mean inherited from the looser `DemoApi.*` rule).
 
 Only a narrow subset of YAML is supported: nested mappings, block sequences (items prefixed with `- `), flow-style sequences (`[a, b, c]`), and quoted/unquoted scalar values. Anchors, tags, flow-style mappings (`{a: b}`), multi-line scalars, and multi-document files are not supported.
+
+
+
+## Ignored Settings
+
+A setting that the tool can't use is ignored, and a warning says so. Add `--fail-on-warnings` to make CI fail (exit code `2`) when that happens.
+
+| Mistake | Warning |
+|---------|---------|
+| Unknown `PBREPORTER_` variable, such as `PBREPORTER_GATE__THRESHOLDMEAN` | `Unknown environment variable` |
+| Scoped variables without `..._PATTERN` | `have no PATTERN` |
+| Unknown section in the file, such as `gates:` | `Unknown section` |
+| `compare:` or `gate:` that isn't a mapping | `must be a mapping` |
+| `thresholds:` that isn't a list, or an entry that isn't a mapping | `must be a list`, `must be a mapping` |
+
+An unknown key **inside** `compare:`, `gate:` or a `thresholds` entry is still an error (exit code `1`). The `PBREPORTER_` prefix is reserved: use another one for your own variables.
