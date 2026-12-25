@@ -144,40 +144,39 @@ public static class ConfigurationLoader
 
         configuration.Compare ??= new CompareConfigurationSection();
 
-        if(segments.Length == 2 && segments[1].Equals("BASELINE", StringComparison.OrdinalIgnoreCase))
-        {
-            configuration.Compare.Baseline = value;
-        }
-        else if(segments.Length == 2 && segments[1].Equals("TARGET", StringComparison.OrdinalIgnoreCase))
-        {
-            configuration.Compare.Target = value;
-        }
-        else if(segments.Length == 2 && segments[1].Equals("NOISE_FLOOR_MEAN", StringComparison.OrdinalIgnoreCase))
-        {
-            configuration.Compare.NoiseFloorMean = value;
-        }
-        else if(segments.Length == 2 && segments[1].Equals("FORMATS", StringComparison.OrdinalIgnoreCase))
-        {
-            configuration.Compare.Formats = [value];
-        }
-        else if(segments.Length == 2 && segments[1].Equals("THRESHOLD_MEAN", StringComparison.OrdinalIgnoreCase))
-        {
-            configuration.Compare.ThresholdMean = value;
-        }
-        else if(segments.Length == 2 && segments[1].Equals("THRESHOLD_ALLOCATION", StringComparison.OrdinalIgnoreCase))
-        {
-            configuration.Compare.ThresholdAllocation = value;
-        }
-        else if(segments.Length == 4 && segments[1].Equals("THRESHOLDS", StringComparison.OrdinalIgnoreCase))
+        if(segments.Length == 4 && segments[1].Equals("THRESHOLDS", StringComparison.OrdinalIgnoreCase))
         {
             return _applyScopedThresholdField(scopedEntries, segments[2], segments[3], value);
         }
-        else
-        {
-            return false;
-        }
 
-        return true;
+        return segments.Length == 2 && _applyCompareField(configuration.Compare, segments[1], value);
+    }
+
+    private static bool _applyCompareField(CompareConfigurationSection section, string field, string value)
+    {
+        switch(field.ToUpperInvariant())
+        {
+            case "BASELINE":
+                section.Baseline = value;
+                return true;
+            case "TARGET":
+                section.Target = value;
+                return true;
+            case "FORMATS":
+                section.Formats = [value];
+                return true;
+            case "NOISE_FLOOR_MEAN":
+                section.NoiseFloorMean = value;
+                return true;
+            case "THRESHOLD_MEAN":
+                section.ThresholdMean = value;
+                return true;
+            case "THRESHOLD_ALLOCATION":
+                section.ThresholdAllocation = value;
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static bool _applyGate(
