@@ -54,11 +54,12 @@ public sealed class ConsoleExporter : IExporter
         else
         {
             var tableBuilder = TableBuilder.Create();
-            tableBuilder.AddHeader(GateTableBuilder.BuildHeader());
+            var hasJobs = GateTableBuilder.HasJobs(report);
+            tableBuilder.AddHeader(GateTableBuilder.BuildHeader(hasJobs));
 
             foreach(var result in report.Results)
             {
-                tableBuilder.AddRow(GateTableBuilder.BuildRow(result));
+                tableBuilder.AddRow(GateTableBuilder.BuildRow(result, hasJobs));
             }
 
             var table = tableBuilder.Build();

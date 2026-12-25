@@ -6,7 +6,7 @@ using static PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models.Compare
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Exporters;
 
-internal readonly record struct GenPresence(bool Gen0, bool Gen1, bool Gen2);
+internal readonly record struct GenPresence(bool Gen0, bool Gen1, bool Gen2, bool Job);
 
 internal static class ComparisonTableBuilder
 {
@@ -14,11 +14,19 @@ internal static class ComparisonTableBuilder
         => new(
             report.Comparisons.Any(c => c.Gen0Collections is not null),
             report.Comparisons.Any(c => c.Gen1Collections is not null),
-            report.Comparisons.Any(c => c.Gen2Collections is not null));
+            report.Comparisons.Any(c => c.Gen2Collections is not null),
+            report.Comparisons.Any(c => c.Job is not null));
 
     public static List<string> BuildHeader(GenPresence gens)
     {
-        var header = new List<string> { "Report", "Type", "Method", "Mean" };
+        var header = new List<string> { "Report", "Type", "Method" };
+
+        if(gens.Job)
+        {
+            header.Add("Job");
+        }
+
+        header.Add("Mean");
 
         if(gens.Gen0)
         {
@@ -44,9 +52,15 @@ internal static class ComparisonTableBuilder
         {
             "Baseline",
             comparison.Type,
-            comparison.Name,
-            comparison.Mean?.Baseline.BeautifyTime()
+            comparison.Name
         };
+
+        if(gens.Job)
+        {
+            row.Add(comparison.Job);
+        }
+
+        row.Add(comparison.Mean?.Baseline.BeautifyTime());
 
         if(gens.Gen0)
         {
@@ -76,9 +90,15 @@ internal static class ComparisonTableBuilder
         {
             "Target",
             null,
-            status,
-            _withDiff(comparison.Mean?.Target.BeautifyTime(), comparison.Mean)
+            status
         };
+
+        if(gens.Job)
+        {
+            row.Add(null);
+        }
+
+        row.Add(_withDiff(comparison.Mean?.Target.BeautifyTime(), comparison.Mean));
 
         if(gens.Gen0)
         {

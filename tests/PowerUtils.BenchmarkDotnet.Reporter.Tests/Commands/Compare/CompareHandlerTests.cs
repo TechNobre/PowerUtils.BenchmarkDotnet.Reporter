@@ -1018,4 +1018,30 @@ public sealed class CompareHandlerTests
                 Arg.Is<ComparerReport>(i => i.Warnings.Single() == "Benchmark 'Gone' is in the baseline but not in the target."),
                 Arg.Any<string>());
     }
+
+    [Theory]
+    [InlineData("A B", "A", "A", "B")]
+    [InlineData("A", "A B", "A", "B")]
+    public void When_A_Job_Exists_On_One_Side_Only_Should_Name_The_Job_Of_Every_Comparison(string baseline, string target, string first, string second)
+    {
+        // Arrange
+        static List<BenchmarkReport> _jobs(string jobs)
+            => [.. jobs.Split(' ').Select(job => new BenchmarkReport { FullName = "N.T.M", DisplayInfo = $"T.M: {job}", Statistics = new() { Mean = 1 } })];
+
+        ComparerReport? report = null;
+        _validator.EvaluateThresholds(
+            Arg.Do<ComparerReport>(r => report = r),
+            Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(),
+            Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>());
+
+        var handler = new CompareHandler(path => _jobs(path == "baseline" ? baseline : target), _validator, _serviceProvider);
+
+
+        // Act
+        handler.Execute(new() { Baseline = "baseline", Target = "target", Formats = [], MeanThreshold = [], AllocationThreshold = [], Output = "" });
+
+
+        // Assert
+        report!.Comparisons.Select(c => c.Job).Should().Equal(first, second);
+    }
 }

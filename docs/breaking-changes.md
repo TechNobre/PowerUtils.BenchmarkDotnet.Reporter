@@ -11,6 +11,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 - [A failed benchmark fails the run](#a-failed-benchmark-fails-the-run)
 - [A change from zero is a regression](#a-change-from-zero-is-a-regression)
 - [Nothing checked is no longer success](#nothing-checked-is-no-longer-success)
+- [Every job is checked](#every-job-is-checked)
 
 
 
@@ -82,3 +83,22 @@ Warnings only change the exit code with `--fail-on-warnings`. In `compare`, warn
 3. **A value wasn't checked:** add `[MemoryDiagnoser]`, or remove the allocation threshold for that benchmark.
 4. **A benchmark was removed on purpose:** update the baseline.
 5. **New threshold hits on parameterized benchmarks:** the rule was not being applied before. Set the budget you want, with or without parameters.
+
+
+
+## Every job is checked
+
+| What changed | 1.x | 2.0.0 |
+|--------------|-----|-------|
+| Benchmark with several jobs or runtimes | Only the first one found was checked | Every job is checked, and named in the output |
+| Same benchmark and job with different results | The first file won, silently | Error, exit code `1` |
+| Names that differ only in case, such as `M(Value: "a")` and `M(Value: "A")` | Only one was checked | Both are checked |
+
+
+
+### How to proceed
+
+1. **New hits or failures:** they come from jobs that were not checked before. Set the budgets you want.
+2. **`has different results for the same job`:** the folder has more than one run. Clean `BenchmarkDotNet.Artifacts` before running, or point to one run.
+3. **`has different results that can't be told apart`:** two parameter values have the same text. Override `ToString()` in the parameter type.
+4. **Scripts that read the table:** a `Job` column appears when a benchmark has several jobs.

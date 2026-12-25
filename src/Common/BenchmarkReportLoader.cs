@@ -15,15 +15,25 @@ public static class BenchmarkReportLoader
     public static List<BenchmarkReport> ReadBenchmarkReports(string? path)
     {
         var benchmarks = new List<BenchmarkReport>();
-        var seenFullNames = new HashSet<string?>(StringComparer.OrdinalIgnoreCase);
+        var seen = new Dictionary<(string?, string?), BenchmarkReport>();
 
         foreach(var benchmark in ReadJsonBenchmarkReports(path).SelectMany(s => s.Benchmarks ?? []))
         {
-            if(!seenFullNames.Add(benchmark.FullName))
+            if(seen.TryAdd((benchmark.FullName, benchmark.DisplayInfo), benchmark))
             {
+                benchmarks.Add(benchmark);
                 continue;
             }
-            benchmarks.Add(benchmark);
+
+            // Each JSON exporter writes its own copy. Different results are different runs, and picking one would be a guess.
+            var first = seen[(benchmark.FullName, benchmark.DisplayInfo)];
+            if(!_hasSameResults(first, benchmark))
+            {
+                // Within one file it isn't two runs: BenchmarkDotNet wrote two benchmarks that look the same
+                throw new DomainException(first.Header?.FilePath == benchmark.Header?.FilePath
+                    ? $"Benchmark '{benchmark.FullName}' has different results that can't be told apart in '{benchmark.Header?.FilePath}'. If parameter values have the same text, make it distinct by overriding ToString()."
+                    : $"Benchmark '{benchmark.FullName}' has different results for the same job in '{first.Header?.FilePath}' and '{benchmark.Header?.FilePath}'. Keep only one run of it.");
+            }
         }
 
         // With nothing to check, a successful run would only hide a wrong path or a run that produced no results
@@ -32,8 +42,19 @@ public static class BenchmarkReportLoader
             throw new DomainException($"No benchmarks found in '{path}'.");
         }
 
+        BenchmarkJobs.IdentifyJobs(benchmarks);
+
         return benchmarks;
     }
+
+    // Only what is checked or shown: the brief formats don't have the measurements
+    private static bool _hasSameResults(BenchmarkReport first, BenchmarkReport second)
+        => first.Statistics?.Mean == second.Statistics?.Mean
+            && first.Memory?.BytesAllocatedPerOperation == second.Memory?.BytesAllocatedPerOperation
+            && first.Memory?.Gen0Collections == second.Memory?.Gen0Collections
+            && first.Memory?.Gen1Collections == second.Memory?.Gen1Collections
+            && first.Memory?.Gen2Collections == second.Memory?.Gen2Collections
+            && first.Memory?.TotalOperations == second.Memory?.TotalOperations;
 
     public static JsonBenchmarkReports[] ReadJsonBenchmarkReports(string? path)
     {

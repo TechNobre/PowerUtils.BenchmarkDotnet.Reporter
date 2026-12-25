@@ -58,19 +58,21 @@ public sealed class CompareHandler(
 
     private void _compare(ComparerReport report, List<BenchmarkReport> baselineBenchmarks, List<BenchmarkReport> targetBenchmarks)
     {
-        foreach(var baselineBenchmark in baselineBenchmarks)
-        {
-            var targetBenchmark = targetBenchmarks
-                .SingleOrDefault(s => s.FullName.EquivalentTo(baselineBenchmark.FullName));
+        // A job added or removed on one side has to be named on both
+        BenchmarkJobs.IdentifyJobs(baselineBenchmarks, targetBenchmarks);
 
+        var matches = BenchmarkPairing.Pair(baselineBenchmarks, targetBenchmarks);
+        for(var i = 0; i < baselineBenchmarks.Count; i++)
+        {
+            var targetBenchmark = matches[i];
             if(targetBenchmark is not null)
             {
-                // Remove a target benchmark because matched with baseline.
-                //   The purpose is to keep only the unmatched benchmarks in the target report for next loop only have unmatched benchmarks.
+                // This target is matched with a baseline, so remove it from the list.
+                //   What is left after this loop has no baseline, and the next loop reports it as new.
                 targetBenchmarks.Remove(targetBenchmark);
             }
 
-            _compareBaseline(report, baselineBenchmark, targetBenchmark);
+            _compareBaseline(report, baselineBenchmarks[i], targetBenchmark);
         }
 
         // Add the unmatched benchmarks from the target report.
@@ -111,7 +113,7 @@ public sealed class CompareHandler(
         // A renamed or deleted benchmark would otherwise drop out of every check unnoticed
         if(targetBenchmark is null)
         {
-            report.Warnings.Add($"Benchmark '{baselineBenchmark.FullName}' is in the baseline but not in the target.");
+            report.Warnings.Add($"Benchmark '{baselineBenchmark.DisplayName()}' is in the baseline but not in the target.");
         }
 
         var validationMessages = _validator.ValidateHostEnvironment(baselineBenchmark, targetBenchmark);
@@ -152,6 +154,7 @@ public sealed class CompareHandler(
             Type = baselineBenchmark?.Type ?? targetBenchmark?.Type,
             Name = baselineBenchmark?.Method ?? targetBenchmark?.Method,
             FullName = baselineBenchmark?.FullName ?? targetBenchmark?.FullName,
+            Job = targetBenchmark?.Job ?? baselineBenchmark?.Job,
 
             Mean = MetricComparison.CalculateExecutionTime(
                 baselineBenchmark?.Statistics?.Mean,

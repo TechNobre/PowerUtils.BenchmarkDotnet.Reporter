@@ -10,5 +10,5 @@ public static class BenchmarkFailures
     public static bool HasFailed(this BenchmarkReport benchmark) => benchmark.Statistics is null;
 
     public static string ToFailureMessage(this BenchmarkReport benchmark, string label = "Benchmark")
-        => $"{label} '{benchmark.FullName}' has no results. It failed to run.";
+        => $"{label} '{benchmark.DisplayName()}' has no results. It failed to run.";
 }

@@ -21,7 +21,7 @@ public static class BenchmarkReportValidator
             var subject = string.IsNullOrWhiteSpace(label) ?
                 "report" :
                 $"{label} report";
-            messages.Add($"[{report.FullName}] The {subject} wasn't executed in RELEASE mode: '{configuration}'");
+            messages.Add($"[{report.DisplayName()}] The {subject} wasn't executed in RELEASE mode: '{configuration}'");
         }
     }
 }

@@ -52,6 +52,10 @@ public sealed class BenchmarkReport
 {
     public BenchmarkHeader? Header { get; set; }
 
+    /// <summary>The job, only set when the same benchmark has results for several jobs.</summary>
+    [JsonIgnore]
+    public string? Job { get; set; }
+
     public string? DisplayInfo { get; set; }
     public string? Namespace { get; set; }
     public string? Type { get; set; }
