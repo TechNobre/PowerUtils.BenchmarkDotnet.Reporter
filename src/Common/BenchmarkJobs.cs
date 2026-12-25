@@ -31,12 +31,9 @@ public static class BenchmarkJobs
             .Select(group => group.Key)
             .ToHashSet(StringComparer.Ordinal);
 
-        foreach(var benchmark in reports.SelectMany(report => report))
+        foreach(var benchmark in reports.SelectMany(report => report).Where(b => repeated.Contains(b.FullName)))
         {
-            if(repeated.Contains(benchmark.FullName))
-            {
-                benchmark.Job = _jobName(benchmark);
-            }
+            benchmark.Job = _jobName(benchmark);
         }
     }
 

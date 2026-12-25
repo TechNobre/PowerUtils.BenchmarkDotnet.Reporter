@@ -61,33 +61,7 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         }
         else
         {
-            var gens = ComparisonTableBuilder.DetectGenPresence(report);
-
-            var rightAlignedFrom = gens.Job ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
-
-            var columns = ComparisonTableBuilder.BuildHeader(gens)
-                .Select((text, index) => new TableColumn
-                {
-                    HeaderCell = new TableCell { Text = text },
-                    Alignment = index >= rightAlignedFrom
-                        ? TableColumnAlignment.Right
-                        : default
-                })
-                .ToList();
-
-            var rows = new List<TableRow>();
-            foreach(var comparison in report.Comparisons)
-            {
-                rows.Add(ComparisonTableBuilder.BuildBaselineRow(comparison, gens).ToTableRow());
-                rows.Add(ComparisonTableBuilder.BuildTargetRow(comparison, gens).ToTableRow());
-            }
-
-            var table = new Table
-            {
-                Columns = columns,
-                Rows = rows
-            };
-            sb.Append(table.ToMarkdown());
+            sb.Append(_buildTable(report));
         }
 
 
@@ -106,5 +80,37 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         _writer(
             Path.Combine(outputDirectory, "benchmark-comparison-report.md"),
             sb.ToString());
+    }
+
+    private static string _buildTable(ComparerReport report)
+    {
+        var gens = ComparisonTableBuilder.DetectGenPresence(report);
+
+        var rightAlignedFrom = gens.Job ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
+
+        var columns = ComparisonTableBuilder.BuildHeader(gens)
+            .Select((text, index) => new TableColumn
+            {
+                HeaderCell = new TableCell { Text = text },
+                Alignment = index >= rightAlignedFrom
+                    ? TableColumnAlignment.Right
+                    : default
+            })
+            .ToList();
+
+        var rows = new List<TableRow>();
+        foreach(var comparison in report.Comparisons)
+        {
+            rows.Add(ComparisonTableBuilder.BuildBaselineRow(comparison, gens).ToTableRow());
+            rows.Add(ComparisonTableBuilder.BuildTargetRow(comparison, gens).ToTableRow());
+        }
+
+        var table = new Table
+        {
+            Columns = columns,
+            Rows = rows
+        };
+
+        return table.ToMarkdown();
     }
 }

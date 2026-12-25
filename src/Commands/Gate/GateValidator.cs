@@ -41,49 +41,49 @@ public sealed class GateValidator : IGateValidator
             var threshold = MemoryThreshold.Parse(value);
             return (threshold.Value, false);
         });
+    }
 
 
-        static void _evaluate(
-            GateReport report,
-            IReadOnlyList<KeyValuePair<string, string>> rules,
-            string label,
-            Func<GateReport.Result, decimal?> metricSelector,
-            Func<string, (decimal Value, bool IsPercentage)> parse)
+    private static void _evaluate(
+        GateReport report,
+        IReadOnlyList<KeyValuePair<string, string>> rules,
+        string label,
+        Func<GateReport.Result, decimal?> metricSelector,
+        Func<string, (decimal Value, bool IsPercentage)> parse)
+    {
+        if(rules.Count == 0)
         {
-            if(rules.Count == 0)
+            return;
+        }
+
+        var resolved = ThresholdResolver.Resolve(rules, parse);
+        report.Warnings.AddRange(ThresholdResolver.FindUnmatchedRules(resolved, report.Results.Select(r => r.FullName).ToList(), label));
+
+        foreach(var result in report.Results)
+        {
+            var best = ThresholdResolver.FindMatch(resolved, result.FullName);
+
+            if(best is null)
             {
-                return;
+                continue;
             }
 
-            var resolved = ThresholdResolver.Resolve(rules, parse);
-            report.Warnings.AddRange(ThresholdResolver.FindUnmatchedRules(resolved, report.Results.Select(r => r.FullName).ToList(), label));
+            var metric = metricSelector(result);
 
-            foreach(var result in report.Results)
+            if(metric is null)
             {
-                var best = ThresholdResolver.FindMatch(resolved, result.FullName);
+                report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, BenchmarkJobs.DisplayName(result.FullName, result.Job)));
+                continue;
+            }
 
-                if(best is null)
-                {
-                    continue;
-                }
+            if(metric > best.Value.Value)
+            {
+                // The '*' pattern is the implicit catch-all (a bare, unscoped threshold value), so it's omitted from the message.
+                var ruleSuffix = best.Value.Pattern == NamespacesUtils.WILDCARD.ToString()
+                    ? ""
+                    : $" (rule: {best.Value.Pattern})";
 
-                var metric = metricSelector(result);
-
-                if(metric is null)
-                {
-                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, BenchmarkJobs.DisplayName(result.FullName, result.Job)));
-                    continue;
-                }
-
-                if(metric > best.Value.Value)
-                {
-                    // The '*' pattern is the implicit catch-all (a bare, unscoped threshold value), so it's omitted from the message.
-                    var ruleSuffix = best.Value.Pattern == NamespacesUtils.WILDCARD.ToString()
-                        ? ""
-                        : $" (rule: {best.Value.Pattern})";
-
-                    report.HitThresholds.Add($"{label} threshold hit for '{BenchmarkJobs.DisplayName(result.FullName, result.Job)}'{ruleSuffix}");
-                }
+                report.HitThresholds.Add($"{label} threshold hit for '{BenchmarkJobs.DisplayName(result.FullName, result.Job)}'{ruleSuffix}");
             }
         }
     }
