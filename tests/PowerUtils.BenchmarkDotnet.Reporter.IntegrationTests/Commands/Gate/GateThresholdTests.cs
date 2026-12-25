@@ -92,4 +92,22 @@ public sealed class GateThresholdTests
         // Assert
         result.ExitCode.Should().Be(expectedExitCode);
     }
+
+    // report-10 has a benchmark that allocates 22064 B, which the report shows as 21.547 KB
+    [Theory]
+    [InlineData("21.6kb", Constants.ExitCodes.SUCCESS)]
+    [InlineData("21.5kb", Constants.ExitCodes.THRESHOLD_HIT)]
+    public async Task When_The_Budget_Is_In_KB_Should_Use_The_Same_KB_As_The_Report(string budget, int expected)
+    {
+        // Act
+        var result = await ProcessRunner.RunAsync([
+            "gate",
+            "-i", TestDataPath.Resolve("report-10"),
+            "-ta", $"Demo.Benchmarks.ArrayProcessorBenchmarks.*={budget}"]);
+
+
+        // Assert
+        result.ExitCode.Should().Be(expected);
+        result.StandardOutput.Should().Contain("21.547 KB");
+    }
 }

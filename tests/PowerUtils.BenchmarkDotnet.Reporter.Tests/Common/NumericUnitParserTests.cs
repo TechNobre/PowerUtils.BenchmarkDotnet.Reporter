@@ -102,10 +102,10 @@ public sealed class NumericUnitParserTests
 
     [Theory]
     [InlineData(1, "B", 1)]
-    [InlineData(1, "KB", 1_000)]
-    [InlineData(1.5, "MB", 1_500_000)]
-    [InlineData(1.5, "GB", 1_500_000_000)]
-    [InlineData(1, "kb", 1_000)]
+    [InlineData(1, "KB", 1_024)]
+    [InlineData(1.5, "MB", 1_572_864)]
+    [InlineData(1.5, "GB", 1_610_612_736)]
+    [InlineData(1, "kb", 1_024)]
     public void When_Memory_Unit_Is_Supported_Should_Convert_To_Bytes(decimal value, string unit, decimal expectedValue)
     {
         // Act
@@ -136,9 +136,9 @@ public sealed class NumericUnitParserTests
     }
 
     [Theory]
-    [InlineData("kb", 1_000)]
-    [InlineData("mb", 1_000_000)]
-    [InlineData("gb", 1_000_000_000)]
+    [InlineData("kb", 1_024)]
+    [InlineData("mb", 1_048_576)]
+    [InlineData("gb", 1_073_741_824)]
     public void When_Memory_Conversion_Overflows_Should_Return_False(string unit, int factor)
     {
         // Arrange
@@ -173,9 +173,9 @@ public sealed class NumericUnitParserTests
     }
 
     [Theory]
-    [InlineData("kb", 1_000)]
-    [InlineData("mb", 1_000_000)]
-    [InlineData("gb", 1_000_000_000)]
+    [InlineData("kb", 1_024)]
+    [InlineData("mb", 1_048_576)]
+    [InlineData("gb", 1_073_741_824)]
     public void When_Memory_Conversion_Fits_Exactly_Should_Convert(string unit, int factor)
     {
         // Arrange

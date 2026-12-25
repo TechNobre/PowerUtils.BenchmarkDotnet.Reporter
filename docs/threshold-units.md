@@ -29,6 +29,8 @@ Use these units with `--threshold-mean` (`-tm`) and `--threshold-allocation` (`-
 | `mb` | Megabytes | `10mb` |
 | `gb` | Gigabytes | `1gb` |
 
+1 `kb` is 1024 `b`, 1 `mb` is 1024 `kb` and 1 `gb` is 1024 `mb`, as in BenchmarkDotNet and in the reports of this tool. Time units step by 1000.
+
 ### Zero Allocation
 
 `-ta` accepts zero (`0b`, and `0%` in `compare`), which means that no allocation growth is allowed. In `gate`, `-ta 0b` fails any benchmark that allocates. `-tm` doesn't accept zero.

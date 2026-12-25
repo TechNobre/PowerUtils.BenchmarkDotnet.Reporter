@@ -6,7 +6,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Common.Models;
 public sealed class MemoryThresholdTests
 {
     [Theory]
-    [InlineData("1MB", 1_000_000, false)]
+    [InlineData("1MB", 1_048_576, false)]
     [InlineData("15%", 15, true)]
     [InlineData("0B", 0, false)]
     [InlineData("0kb", 0, false)]
@@ -35,7 +35,7 @@ public sealed class MemoryThresholdTests
 
 
         // Assert
-        act.Should().Be(124000);
+        act.Should().Be(126_976);
     }
 
     [Theory]
