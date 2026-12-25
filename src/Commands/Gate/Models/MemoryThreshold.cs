@@ -13,7 +13,8 @@ public readonly struct MemoryThreshold
     {
         threshold = default;
 
-        if(!NumericUnitParser.TryExtract(value, out var numericValue, out var unit))
+        // Zero is a meaningful allocation budget: "this benchmark must not allocate"
+        if(!NumericUnitParser.TryExtract(value, out var numericValue, out var unit, allowZero: true))
         {
             return false;
         }

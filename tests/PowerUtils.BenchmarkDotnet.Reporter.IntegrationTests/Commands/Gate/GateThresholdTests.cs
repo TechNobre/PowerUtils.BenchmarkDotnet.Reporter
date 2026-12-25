@@ -75,4 +75,21 @@ public sealed class GateThresholdTests
         result.ExitCode.Should().Be(Constants.ExitCodes.ERROR);
         result.StandardError.Should().Contain("not a valid threshold");
     }
+
+    [Theory]
+    [InlineData("report-30", Constants.ExitCodes.SUCCESS)]
+    [InlineData("report-34", Constants.ExitCodes.THRESHOLD_HIT)]
+    public async Task When_Allocation_Threshold_Is_Zero_Should_Fail_Only_If_The_Benchmark_Allocates(string folder, int expectedExitCode)
+    {
+        // Arrange
+        var input = TestDataPath.Resolve(folder);
+
+
+        // Act
+        var result = await ProcessRunner.RunAsync("gate", "-i", input, "-ta", "Demo.Benchmarks.ParserBenchmarks.Parse=0b");
+
+
+        // Assert
+        result.ExitCode.Should().Be(expectedExitCode);
+    }
 }

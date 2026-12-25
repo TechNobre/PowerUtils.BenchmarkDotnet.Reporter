@@ -255,7 +255,6 @@ public sealed class MetricComparisonTests
     }
 
     [Theory]
-    [InlineData(0)]
     [InlineData(null)]
     public void When_Calculate_GCOperations_With_BaselineIteration_Invalid_Should_Return_Baseline_Null(int? baselineIteration)
     {
@@ -338,7 +337,6 @@ public sealed class MetricComparisonTests
     }
 
     [Theory]
-    [InlineData(0)]
     [InlineData(null)]
     public void When_Calculate_GCOperations_With_TargetIteration_Invalid_Should_Return_Target_Null(int? targetIteration)
     {
@@ -363,5 +361,35 @@ public sealed class MetricComparisonTests
         result.Target.Should().BeNull();
         result.Diff.Should().BeNull();
         result.DiffPercentage.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(0, 160, ComparisonStatus.Worse)]
+    [InlineData(160, 0, ComparisonStatus.Better)]
+    public void When_Calculate_GCOperations_With_Zero_Collections_On_One_Side_Should_Compare_It(int baselineIteration, int targetIteration, ComparisonStatus expected)
+    {
+        // Act
+        var result = MetricComparison.CalculateGarbageCollectionOperations(baselineIteration, 1000, targetIteration, 1000);
+
+
+        // Assert
+        result!.Status.Should().Be(expected);
+        result.Baseline.Should().Be(baselineIteration);
+        result.Target.Should().Be(targetIteration);
+        result.Diff.Should().Be(targetIteration - baselineIteration);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, null)]
+    [InlineData(null, 0)]
+    public void When_Calculate_GCOperations_Without_Collections_On_Any_Side_Should_Return_Null(int? baselineIteration, int? targetIteration)
+    {
+        // Act
+        var result = MetricComparison.CalculateGarbageCollectionOperations(baselineIteration, 1000, targetIteration, 1000);
+
+
+        // Assert
+        result.Should().BeNull();
     }
 }

@@ -24,33 +24,23 @@ public sealed record MetricComparison
 
     public static MetricComparison? CalculateGarbageCollectionOperations(decimal? baselineIteration, decimal? baselineOperations, decimal? targetIteration, decimal? targetOperations)
     {
-        if(
-            baselineIteration is not null &&
-            baselineIteration > 0 &&
-            baselineOperations is not null &&
-            baselineOperations > 0)
+        var baseline = _per1000Operations(baselineIteration, baselineOperations);
+        var target = _per1000Operations(targetIteration, targetOperations);
+
+        // Zero collections is a real value, so 0 to N is worse and N to 0 is better. But when nothing was
+        // collected on either side there is nothing to show, and the GC column stays hidden.
+        if((baseline ?? 0) == 0 && (target ?? 0) == 0)
         {
-            baselineIteration = baselineIteration * 1_000 / baselineOperations;
-        }
-        else
-        {
-            baselineIteration = null;
+            return null;
         }
 
-        if(
-            targetIteration is not null &&
-            targetIteration > 0 &&
-            targetOperations is not null &&
-            targetOperations > 0)
-        {
-            targetIteration = targetIteration * 1_000 / targetOperations;
-        }
-        else
-        {
-            targetIteration = null;
-        }
+        return _calculate(baseline, target, null);
 
-        return _calculate(baselineIteration, targetIteration, null);
+
+        static decimal? _per1000Operations(decimal? collections, decimal? operations)
+            => operations > 0
+                ? collections * 1_000 / operations
+                : null;
     }
 
     private static MetricComparison? _calculate(decimal? baseline, decimal? target, string? unit)

@@ -303,4 +303,30 @@ public sealed class GateConfigFileTests
         result.ExitCode.Should().Be(Constants.ExitCodes.ERROR);
         result.StandardError.Should().Contain("Invalid threshold pattern 'Demo.*.ArrayProcessorBenchmarks'. A '*' is only allowed as the last character of the pattern.");
     }
+
+    [Fact]
+    public async Task When_ConfigFile_Sets_A_Zero_Allocation_Threshold_Should_Apply_It()
+    {
+        // Arrange
+        var input = TestDataPath.Resolve("report-34");
+        using var scratch = new TempOutputDirectory();
+        var configPath = scratch.CombinePath("pbreporter.yml");
+        await File.WriteAllTextAsync(
+            configPath,
+            """
+            gate:
+              thresholds:
+                - pattern: "Demo.Benchmarks.ParserBenchmarks.Parse"
+                  thresholdAllocation: 0b
+            """,
+            TestContext.Current.CancellationToken);
+
+
+        // Act
+        var result = await ProcessRunner.RunAsync("gate", "-i", input, "--config", configPath);
+
+
+        // Assert
+        result.ExitCode.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
+    }
 }

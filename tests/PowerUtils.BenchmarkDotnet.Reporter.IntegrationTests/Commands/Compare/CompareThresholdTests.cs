@@ -75,4 +75,25 @@ public sealed class CompareThresholdTests
         // Assert
         result.ExitCode.Should().Be(Constants.ExitCodes.SUCCESS);
     }
+
+    // report-34 is report-30 with 'Parse' going from 0 B to 40 B and from 0 to some Gen0 collections
+    [Theory]
+    [InlineData("5%")]
+    [InlineData("0b")]
+    public async Task When_A_Zero_Allocation_Benchmark_Starts_Allocating_Should_Exit_With_ThresholdHit_Code(string threshold)
+    {
+        // Arrange
+        var baseline = TestDataPath.Resolve("report-30");
+        var target = TestDataPath.Resolve("report-34");
+
+
+        // Act
+        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-ta", $"Demo.Benchmarks.ParserBenchmarks.Parse={threshold}", "-ft");
+
+
+        // Assert
+        result.ExitCode.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
+        result.StandardOutput.Should().Contain("Allocation threshold hit for 'Demo.Benchmarks.ParserBenchmarks.Parse'");
+        result.StandardOutput.Should().NotContain("()");
+    }
 }

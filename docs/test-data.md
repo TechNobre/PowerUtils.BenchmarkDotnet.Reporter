@@ -192,6 +192,21 @@ Each test data folder typically contains the following files:
 
 ---
 
+### 📊 `report-34` - A Benchmark Starts Allocating
+- **File**: `Demo.Benchmarks.ParserBenchmarks-report-full.json`
+- **Environment**: Same as `report-30`
+- **Purpose**: Same benchmarks as `report-30`, but `Parse` now allocates
+
+| Method | Mean      | Allocated | Gen0 collections (`report-30` → `report-34`) |
+|--------|-----------|-----------|----------------------------------------------|
+| Concat | 11.266 ns | 56 B      | 224 → 224                                    |
+| Join   | 15.93 ns  | 56 B      | 224 → 224                                    |
+| Parse  | 19.83 ns  | 40 B      | 0 → 160                                      |
+
+**Best for**: Testing changes from zero, `-ta 0b` and allocation thresholds
+
+---
+
 ### 📄 `config.yml` - YAML Configuration File Fixture
 - **File**: `config.yml`
 - **Purpose**: A `compare:` YAML config section (global and scoped `thresholds`, `formats`) pointing at `report-01`/`report-02`, used as the literal example backing [Configuration](configuration.md)'s config-file walkthrough
@@ -270,3 +285,15 @@ Each test data folder typically contains the following files:
 Swapping baseline and target gives a warning for **Parse**, shows it as `[NEW]` and exits with `0`.
 
 **Use Case**: Test that a failed benchmark fails the run
+
+---
+
+### 🔄 `report-30` vs `report-34` - A Zero-Allocation Benchmark Starts Allocating
+- **Baseline**: `report-30`
+- **Target**: `report-34`
+
+**Expected Results**:
+- **Parse**: Allocated `0 B` → `40 B`, without a percentage. Hits any allocation threshold, such as `5%` or `0b`
+- **Parse**: Gen0 is `Worse`
+
+**Use Case**: Test that losing a zero-allocation guarantee is detected

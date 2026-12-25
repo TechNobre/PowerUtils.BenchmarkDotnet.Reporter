@@ -6,7 +6,7 @@ public static class NumericUnitParser
 {
     // Scans a leading numeric part (digits + at most one '.') and returns it plus whatever
     // string remains as the unit suffix (e.g. "500ms" -> (500, "ms"), "10kb" -> (10, "kb")).
-    public static bool TryExtract(string? value, out decimal numericValue, out string unit)
+    public static bool TryExtract(string? value, out decimal numericValue, out string unit, bool allowZero = false)
     {
         numericValue = 0;
         unit = string.Empty;
@@ -34,7 +34,8 @@ public static class NumericUnitParser
             return false;
         }
 
-        if(numericValue <= 0)
+        // A negative number never gets here, because '-' isn't part of the numeric prefix
+        if(numericValue == 0 && !allowZero)
         {
             return false;
         }

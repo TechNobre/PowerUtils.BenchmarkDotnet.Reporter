@@ -40,7 +40,6 @@ public sealed class MemoryThresholdTests
     [InlineData("15%")]
     [InlineData("100%")]
     [InlineData("%")]
-    [InlineData("0B")]
     [InlineData("-1B")]
     [InlineData("1kg")]
     [InlineData("1tb")]
@@ -87,5 +86,19 @@ public sealed class MemoryThresholdTests
         // Assert
         var exception = act.Should().Throw<DomainException>();
         exception.Which.Message.Should().Contain(value);
+    }
+
+    [Theory]
+    [InlineData("0b")]
+    [InlineData("0KB")]
+    public void When_Value_Is_Zero_Should_Parse(string value)
+    {
+        // Act
+        var result = MemoryThreshold.TryParse(value, out var threshold);
+
+
+        // Assert
+        result.Should().BeTrue();
+        threshold.Value.Should().Be(0);
     }
 }

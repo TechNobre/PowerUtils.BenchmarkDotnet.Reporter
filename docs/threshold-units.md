@@ -29,8 +29,12 @@ Use these units with `--threshold-mean` (`-tm`) and `--threshold-allocation` (`-
 | `mb` | Megabytes | `10mb` |
 | `gb` | Gigabytes | `1gb` |
 
+### Zero Allocation
+
+`-ta` accepts zero (`0b`, and `0%` in `compare`), which means that no allocation growth is allowed. In `gate`, `-ta 0b` fails any benchmark that allocates. `-tm` doesn't accept zero.
+
 ### Percentage Thresholds
 
-`compare` also accepts `%` for time and memory thresholds. A percentage is relative to the baseline value, for example `5%`.
+`compare` also accepts `%` for time and memory thresholds. A percentage is relative to the baseline value, for example `5%`. When the baseline allocation is 0 B there is no percentage to compute, so any growth hits an allocation threshold. This doesn't apply to the mean: a mean of 0 is measurement noise.
 
 `gate` accepts only absolute time and memory thresholds because it checks one report without a baseline. It does not accept `%`.
