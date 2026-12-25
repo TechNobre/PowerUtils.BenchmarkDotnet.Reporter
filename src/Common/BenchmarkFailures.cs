@@ -1,0 +1,14 @@
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
+
+namespace PowerUtils.BenchmarkDotnet.Reporter.Common;
+
+public static class BenchmarkFailures
+{
+    /// <summary>
+    /// BenchmarkDotNet writes no statistics for a benchmark that it couldn't measure, for example when it throws.
+    /// </summary>
+    public static bool HasFailed(this BenchmarkReport benchmark) => benchmark.Statistics is null;
+
+    public static string ToFailureMessage(this BenchmarkReport benchmark, string label = "Benchmark")
+        => $"{label} '{benchmark.FullName}' has no results. It failed to run.";
+}

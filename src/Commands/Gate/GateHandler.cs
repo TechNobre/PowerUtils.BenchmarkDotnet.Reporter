@@ -30,6 +30,12 @@ public sealed class GateHandler(
         var report = new GateReport();
         foreach(var benchmark in benchmarks)
         {
+            if(benchmark.HasFailed())
+            {
+                report.Failures.Add(benchmark.ToFailureMessage());
+                continue;
+            }
+
             report.Results.Add(new GateReport.Result
             {
                 Type = benchmark.Type,
@@ -57,6 +63,12 @@ public sealed class GateHandler(
             _provider
                 .GetRequiredKeyedService<IExporter>(format.ToLowerInvariant())
                 .Generate(report, options.Output);
+        }
+
+        // A benchmark that didn't run was never checked, so it takes precedence over any other result.
+        if(report.Failures.Count > 0)
+        {
+            return Constants.ExitCodes.ERROR;
         }
 
         // Checking against absolute thresholds is this command's entire purpose, so a hit always fails the run.

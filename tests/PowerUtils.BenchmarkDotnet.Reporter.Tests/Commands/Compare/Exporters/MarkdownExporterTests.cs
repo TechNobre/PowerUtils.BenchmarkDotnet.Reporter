@@ -455,4 +455,30 @@ public sealed class MarkdownExporterTests
         _output[7].Should().Be("     Target   |      |         | 43 ns | 132 (8.2%) | 2000 | 332 (-5.68%) |     122 B");
         _output[8].Should().Be("");
     }
+
+    [Fact]
+    public void When_Has_Failures_Should_Print_Them_Before_The_Results()
+    {
+        // Arrange
+        var report = new ComparerReport
+        {
+            Failures = ["Failure 1", "Failure 2"]
+        };
+
+
+        // Act
+        _exporter.Generate(report, "");
+
+
+        // Assert
+        _output[0].Should().Be("# BENCHMARK COMPARISON REPORT");
+        _output[1].Should().Be("");
+        _output[2].Should().Be("## ❌ FAILURES:");
+        _output[3].Should().Be("");
+        _output[4].Should().Be("    * Failure 1");
+        _output[5].Should().Be("    * Failure 2");
+        _output[6].Should().Be("");
+        _output[7].Should().Be("");
+        _output[8].Should().Be("## 📊 RESULTS:");
+    }
 }

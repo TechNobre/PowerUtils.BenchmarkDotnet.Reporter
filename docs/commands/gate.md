@@ -13,6 +13,7 @@ pbreporter gate -i benchmark-report.json -tm 500ms -ta 10kb
   - [Scoped Thresholds](#scoped-thresholds)
 - [Example of usage](#example-of-usage)
 - [Output Metrics](#output-metrics)
+- [Failed Benchmarks](#failed-benchmarks)
 - [Error Handling Options](#error-handling-options)
 
 
@@ -85,7 +86,7 @@ pbreporter gate -i benchmark-report.json \
 ```bash
 pbreporter gate -i benchmark-report.json -tm 500ms -f hit-txt
 ```
-> Note: The `hit-txt` format generates when at least one threshold is hit or warning is present.
+> Note: The `hit-txt` format generates when at least one threshold is hit, or a warning or failure is present.
 
 **With console output**
 ```bash
@@ -121,6 +122,14 @@ The gate report includes the following metrics for each benchmark:
 | **Allocated** | Bytes allocated per operation, scaled for display |
 
 > Note: Unlike `compare`, `gate` has no baseline/target pair to diff, so it reports raw values only - no Gen0/Gen1/Gen2 columns and no percentage-change annotations.
+
+
+
+## Failed Benchmarks
+
+BenchmarkDotNet writes no statistics for a benchmark it couldn't measure, for example when it throws. Such a benchmark is listed under `Failures` in every output format, the other results are still reported, and the run exits with code `1`.
+
+> **Breaking change in 2.0.0:** versions 1.x passed these runs (without `MemoryDiagnoser`) or rejected the whole report (with it). To get a passing run, fix the benchmark or leave it out of the BenchmarkDotNet run. See [Breaking Changes](../breaking-changes.md).
 
 
 

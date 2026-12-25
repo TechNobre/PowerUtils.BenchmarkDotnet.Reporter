@@ -30,6 +30,7 @@ public sealed class JsonExporterTests
         // Assert
         _output.Should().Be(string.Join(Environment.NewLine,
             "{",
+            "  \"Failures\": [],",
             "  \"Warnings\": [],",
             "  \"Results\": [],",
             "  \"HitThresholds\": []",

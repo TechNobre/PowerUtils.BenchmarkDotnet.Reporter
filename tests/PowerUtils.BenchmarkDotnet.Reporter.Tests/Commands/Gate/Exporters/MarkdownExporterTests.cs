@@ -147,4 +147,30 @@ public sealed class MarkdownExporterTests
         // Assert
         File.Exists(expectedFileName).Should().BeTrue();
     }
+
+    [Fact]
+    public void When_Has_Failures_Should_Print_Them_Before_The_Results()
+    {
+        // Arrange
+        var report = new GateReport
+        {
+            Failures = ["Failure 1", "Failure 2"]
+        };
+
+
+        // Act
+        _exporter.Generate(report, "");
+
+
+        // Assert
+        _output[0].Should().Be("# BENCHMARK GATE REPORT");
+        _output[1].Should().Be("");
+        _output[2].Should().Be("## ❌ FAILURES:");
+        _output[3].Should().Be("");
+        _output[4].Should().Be("    * Failure 1");
+        _output[5].Should().Be("    * Failure 2");
+        _output[6].Should().Be("");
+        _output[7].Should().Be("");
+        _output[8].Should().Be("## 📊 RESULTS:");
+    }
 }

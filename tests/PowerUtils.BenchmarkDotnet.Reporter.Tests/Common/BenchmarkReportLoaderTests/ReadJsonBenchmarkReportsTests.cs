@@ -146,6 +146,25 @@ public sealed class ReadJsonBenchmarkReportsTests : IDisposable
         value.Should().Be(3_000_000_000L);
     }
 
+    [Theory]
+    [InlineData("""{ "Memory": { "BytesAllocatedPerOperation": null } }""")]
+    [InlineData("""{ "Statistics": { "Skewness": "", "Kurtosis": "" } }""")]
+    [InlineData("""{ "Statistics": { "ConfidenceInterval": { "Margin": "", "Lower": "", "Upper": "" } } }""")]
+    public void When_BenchmarkDotNet_Has_No_Value_For_A_Field_Should_Read_The_Report(string benchmark)
+    {
+        // Arrange
+        var filePath = Path.Combine(_tempDirectory, $"{Guid.NewGuid()}{BenchmarkReportLoader.REPORT_FILE_ENDS}");
+        File.WriteAllText(filePath, $$"""{ "Benchmarks": [ {{benchmark}} ] }""");
+
+
+        // Act
+        var act = BenchmarkReportLoader.ReadJsonBenchmarkReports(filePath).Single();
+
+
+        // Assert
+        act.Benchmarks.Should().ContainSingle();
+    }
+
     [Fact]
     public void Each_BenchmarkRecord_Should_Have_Header_Populated()
     {
@@ -187,5 +206,25 @@ public sealed class ReadJsonBenchmarkReportsTests : IDisposable
 
             benchmark.Header.HostEnvironmentInfo.HardwareTimerKind.Should().Be(act.HostEnvironmentInfo?.HardwareTimerKind);
         }
+    }
+
+    [Theory]
+    [InlineData("OneMeasurement-report-full.json", null)]
+    [InlineData("TwoMeasurements-report-full.json", 0.0)]
+    public void When_Report_Has_Less_Than_Three_Measurements_Should_Read_The_Missing_Statistics_As_Null(string file, double? expectedSkewness)
+    {
+        // Arrange
+        var path = Path.GetFullPath(Path.Combine("test-data", "report-33", file));
+
+
+        // Act
+        var act = BenchmarkReportLoader.ReadJsonBenchmarkReports(path);
+
+
+        // Assert
+        act[0].Benchmarks.Should().HaveCount(3);
+        act[0].Benchmarks.Should().OnlyContain(b =>
+            b.Statistics!.Skewness == (decimal?)expectedSkewness &&
+            b.Statistics.ConfidenceInterval!.Margin == null);
     }
 }

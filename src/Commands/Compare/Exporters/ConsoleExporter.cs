@@ -13,6 +13,21 @@ public sealed class ConsoleExporter : IExporter
         Console.WriteLine("══════════════════════════════════════════════════════════════════════════════════");
         Console.WriteLine();
 
+        if(report.Failures.Count != 0)
+        {
+            Console.WriteLine("❌ FAILURES:");
+            Console.WriteLine();
+
+            foreach(var failure in report.Failures)
+            {
+                Console.WriteLine($"   • {failure}");
+            }
+
+            Console.WriteLine();
+            Console.WriteLine(".................................................................................");
+            Console.WriteLine();
+        }
+
         if(report.Warnings.Count != 0)
         {
             Console.WriteLine("⚠️ WARNINGS:");

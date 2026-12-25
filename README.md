@@ -219,6 +219,7 @@ See [Configuration](docs/configuration.md) for the full naming convention, prece
 - [`gate` Command](docs/commands/gate.md) - full options, threshold syntax, usage examples, output metrics, exit codes
 - [Threshold Units](docs/threshold-units.md) - supported time, memory, and percentage threshold units
 - [Exit Codes](docs/exit-codes.md) - CLI exit-code meanings
+- [Breaking Changes](docs/breaking-changes.md) - what changed in each major version and how to upgrade
 - [Configuration](docs/configuration.md) - environment variables and YAML config file
 - [GitHub Actions Setup Guide](docs/github-actions-setup.md) - CI/CD integration
 - [Test Data Documentation](docs/test-data.md) - sample benchmark reports for contributors

@@ -4,6 +4,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 
 public sealed class ComparerReport
 {
+    public List<string> Failures { get; init; } = [];
     public List<string> Warnings { get; init; } = [];
     public List<Comparison> Comparisons { get; private set; } = [];
     public List<string> HitThresholds { get; init; } = [];

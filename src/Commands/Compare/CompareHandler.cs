@@ -42,6 +42,32 @@ public sealed class CompareHandler(
             var targetBenchmark = targetBenchmarks
                 .SingleOrDefault(s => s.FullName.EquivalentTo(baselineBenchmark.FullName));
 
+            if(targetBenchmark is not null)
+            {
+                // Remove a target benchmark because matched with baseline.
+                //   The purpose is to keep only the unmatched benchmarks in the target report for next loop only have unmatched benchmarks.
+                targetBenchmarks.Remove(targetBenchmark);
+            }
+
+            if(targetBenchmark?.HasFailed() == true)
+            {
+                report.Failures.Add(targetBenchmark.ToFailureMessage());
+                continue;
+            }
+
+            if(baselineBenchmark.HasFailed())
+            {
+                // The new code isn't at fault, but there is nothing to compare it with.
+                report.Warnings.Add(baselineBenchmark.ToFailureMessage("Baseline benchmark"));
+
+                if(targetBenchmark is not null)
+                {
+                    report.Add(_buildComparison(null, targetBenchmark));
+                }
+
+                continue;
+            }
+
             var validationMessages = _validator.ValidateHostEnvironment(baselineBenchmark, targetBenchmark);
             if(validationMessages?.Count > 0)
             {
@@ -49,18 +75,17 @@ public sealed class CompareHandler(
             }
 
             report.Add(_buildComparison(baselineBenchmark, targetBenchmark));
-
-            if(targetBenchmark is not null)
-            {
-                // Remove a target benchmark because matched with baseline.
-                //   The purpose is to keep only the unmatched benchmarks in the target report for next loop only have unmatched benchmarks.
-                targetBenchmarks.Remove(targetBenchmark);
-            }
         }
 
         // Add the unmatched benchmarks from the target report.
         foreach(var targetBenchmark in targetBenchmarks)
         {
+            if(targetBenchmark.HasFailed())
+            {
+                report.Failures.Add(targetBenchmark.ToFailureMessage());
+                continue;
+            }
+
             report.Add(_buildComparison(null, targetBenchmark));
         }
 
@@ -78,6 +103,12 @@ public sealed class CompareHandler(
         }
 
         // Check for error conditions and return appropriate exit codes
+        // A benchmark that didn't run was never compared, so it takes precedence and needs no opt-in flag.
+        if(report.Failures.Count > 0)
+        {
+            return Constants.ExitCodes.ERROR;
+        }
+
         if(options.FailOnWarnings && report.Warnings.Count > 0)
         {
             return Constants.ExitCodes.WARNING; // Exit with error code when warnings are present and failOnWarnings is enabled

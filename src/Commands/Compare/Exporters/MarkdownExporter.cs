@@ -21,6 +21,20 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         sb.AppendLine("# BENCHMARK COMPARISON REPORT");
         sb.AppendLine();
 
+        if(report.Failures.Count != 0)
+        {
+            sb.AppendLine("## ❌ FAILURES:");
+            sb.AppendLine();
+
+            foreach(var failure in report.Failures)
+            {
+                sb.AppendLine($"    * {failure}");
+            }
+
+            sb.AppendLine();
+            sb.AppendLine();
+        }
+
         if(report.Warnings.Count != 0)
         {
             sb.AppendLine("## ⚠️ WARNINGS:");
