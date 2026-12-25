@@ -22,6 +22,7 @@ public sealed class GateValidator : IGateValidator
         foreach(var benchmark in benchmarks)
         {
             messages.AddIfNotRelease(benchmark);
+            messages.AddIfDebuggerAttached(benchmark);
         }
 
         return messages;

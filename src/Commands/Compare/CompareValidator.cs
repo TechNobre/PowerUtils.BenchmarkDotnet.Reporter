@@ -18,6 +18,7 @@ public sealed class CompareValidator : ICompareValidator
 {
     private static readonly (string Label, Func<BenchmarkHeader.HostEnvironmentInfoRecord?, object?> Select)[] _hostEnvironmentChecks =
     [
+        ("BenchmarkDotNet Version", info => info?.BenchmarkDotNetVersion),
         ("OS Version", info => info?.OsVersion),
         ("Processor Name", info => info?.ProcessorName),
         ("Physical Processor Count", info => info?.PhysicalProcessorCount),
@@ -60,6 +61,8 @@ public sealed class CompareValidator : ICompareValidator
 
         messages.AddIfNotRelease(baseline, "baseline");
         messages.AddIfNotRelease(target, "target");
+        messages.AddIfDebuggerAttached(baseline, "baseline");
+        messages.AddIfDebuggerAttached(target, "target");
 
         return messages;
 

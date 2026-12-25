@@ -248,6 +248,11 @@ Each test data folder typically contains the following files:
 
 ---
 
+### 📊 `report-38` - Another BenchmarkDotNet Version With a Debugger
+- **Files**: `Demo.Benchmarks.ParserBenchmarks-report-full.json`
+- **Purpose**: A copy of `report-30`, edited by hand: BenchmarkDotNet `0.15.1` instead of `0.15.8` and `HasAttachedDebugger` set to `true`
+- **Expected**: `compare` against `report-30` warns about each difference for each of the 3 benchmarks; `gate` warns about the debugger
+
 ### 📄 `config-mistakes.yml` - A Configuration With Mistakes
 - **File**: `config-mistakes.yml`
 - **Purpose**: A `gates:` section (instead of `gate:`) and `thresholds` written as a mapping (instead of a list). Both are ignored with a warning, see [Ignored Settings](configuration.md#ignored-settings)
