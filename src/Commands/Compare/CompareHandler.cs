@@ -37,63 +37,7 @@ public sealed class CompareHandler(
 
         var report = new ComparerReport();
 
-        foreach(var baselineBenchmark in baselineBenchmarks)
-        {
-            var targetBenchmark = targetBenchmarks
-                .SingleOrDefault(s => s.FullName.EquivalentTo(baselineBenchmark.FullName));
-
-            if(targetBenchmark is not null)
-            {
-                // Remove a target benchmark because matched with baseline.
-                //   The purpose is to keep only the unmatched benchmarks in the target report for next loop only have unmatched benchmarks.
-                targetBenchmarks.Remove(targetBenchmark);
-            }
-
-            if(targetBenchmark?.HasFailed() == true)
-            {
-                report.Failures.Add(targetBenchmark.ToFailureMessage());
-                continue;
-            }
-
-            if(baselineBenchmark.HasFailed())
-            {
-                // The new code isn't at fault, but there is nothing to compare it with.
-                report.Warnings.Add(baselineBenchmark.ToFailureMessage("Baseline benchmark"));
-
-                if(targetBenchmark is not null)
-                {
-                    report.Add(_buildComparison(null, targetBenchmark));
-                }
-
-                continue;
-            }
-
-            // A renamed or deleted benchmark would otherwise drop out of every check unnoticed
-            if(targetBenchmark is null)
-            {
-                report.Warnings.Add($"Benchmark '{baselineBenchmark.FullName}' is in the baseline but not in the target.");
-            }
-
-            var validationMessages = _validator.ValidateHostEnvironment(baselineBenchmark, targetBenchmark);
-            if(validationMessages?.Count > 0)
-            {
-                report.Warnings.AddRange(validationMessages);
-            }
-
-            report.Add(_buildComparison(baselineBenchmark, targetBenchmark));
-        }
-
-        // Add the unmatched benchmarks from the target report.
-        foreach(var targetBenchmark in targetBenchmarks)
-        {
-            if(targetBenchmark.HasFailed())
-            {
-                report.Failures.Add(targetBenchmark.ToFailureMessage());
-                continue;
-            }
-
-            report.Add(_buildComparison(null, targetBenchmark));
-        }
+        _compare(report, baselineBenchmarks, targetBenchmarks);
 
         _validator.EvaluateThresholds(
             report,
@@ -108,7 +52,80 @@ public sealed class CompareHandler(
                 .Generate(report, options.Output);
         }
 
-        // Check for error conditions and return appropriate exit codes
+        return _getExitCode(options, report);
+    }
+
+
+    private void _compare(ComparerReport report, List<BenchmarkReport> baselineBenchmarks, List<BenchmarkReport> targetBenchmarks)
+    {
+        foreach(var baselineBenchmark in baselineBenchmarks)
+        {
+            var targetBenchmark = targetBenchmarks
+                .SingleOrDefault(s => s.FullName.EquivalentTo(baselineBenchmark.FullName));
+
+            if(targetBenchmark is not null)
+            {
+                // Remove a target benchmark because matched with baseline.
+                //   The purpose is to keep only the unmatched benchmarks in the target report for next loop only have unmatched benchmarks.
+                targetBenchmarks.Remove(targetBenchmark);
+            }
+
+            _compareBaseline(report, baselineBenchmark, targetBenchmark);
+        }
+
+        // Add the unmatched benchmarks from the target report.
+        foreach(var targetBenchmark in targetBenchmarks)
+        {
+            if(targetBenchmark.HasFailed())
+            {
+                report.Failures.Add(targetBenchmark.ToFailureMessage());
+                continue;
+            }
+
+            report.Add(_buildComparison(null, targetBenchmark));
+        }
+    }
+
+
+    private void _compareBaseline(ComparerReport report, BenchmarkReport baselineBenchmark, BenchmarkReport? targetBenchmark)
+    {
+        if(targetBenchmark?.HasFailed() == true)
+        {
+            report.Failures.Add(targetBenchmark.ToFailureMessage());
+            return;
+        }
+
+        if(baselineBenchmark.HasFailed())
+        {
+            // The new code isn't at fault, but there is nothing to compare it with.
+            report.Warnings.Add(baselineBenchmark.ToFailureMessage("Baseline benchmark"));
+
+            if(targetBenchmark is not null)
+            {
+                report.Add(_buildComparison(null, targetBenchmark));
+            }
+
+            return;
+        }
+
+        // A renamed or deleted benchmark would otherwise drop out of every check unnoticed
+        if(targetBenchmark is null)
+        {
+            report.Warnings.Add($"Benchmark '{baselineBenchmark.FullName}' is in the baseline but not in the target.");
+        }
+
+        var validationMessages = _validator.ValidateHostEnvironment(baselineBenchmark, targetBenchmark);
+        if(validationMessages?.Count > 0)
+        {
+            report.Warnings.AddRange(validationMessages);
+        }
+
+        report.Add(_buildComparison(baselineBenchmark, targetBenchmark));
+    }
+
+
+    private static int _getExitCode(CompareOptions options, ComparerReport report)
+    {
         // A benchmark that didn't run was never compared, so it takes precedence and needs no opt-in flag.
         if(report.Failures.Count > 0)
         {
