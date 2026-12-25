@@ -61,7 +61,7 @@ Whenever packages are updated, also update the .NET local tools declared in `.co
 
 1.  **List and check**: `dotnet tool restore`, then `dotnet tool list` to see the current versions. Find the latest version with `dotnet package search <TOOL_PACKAGE_ID> --exact-match --format json`.
 2.  **Update**: `dotnet tool update <TOOL_PACKAGE_ID>` for each tool (local manifest is picked up automatically; add `--version <VERSION>` to pin one).
-3.  **Verify**: run `dotnet tool restore` and `dotnet tool list` again, then re-run the affected command (for mutation testing, `dotnet run .\.claude\skills\dotnet-tests\scripts	ests.cs -- mutation`). If it breaks, revert the manifest change and investigate.
+3.  **Verify**: run `dotnet tool restore` and `dotnet tool list` again, then re-run the affected command. If it breaks, revert the manifest change and investigate.
 
 ## Examples
 
