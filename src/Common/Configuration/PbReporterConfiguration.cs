@@ -7,6 +7,9 @@ public sealed class PbReporterConfiguration
     public CompareConfigurationSection? Compare { get; set; }
     public GateConfigurationSection? Gate { get; set; }
 
+    /// <summary>What was ignored in the environment variables and the config file.</summary>
+    public List<string> Warnings { get; } = [];
+
 
     public sealed class CompareConfigurationSection
     {

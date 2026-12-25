@@ -27,7 +27,8 @@ public sealed class CompareCommand(CompareHandler handler) : ICommandModule
         {
             var configFilePath = parser.GetValue(GlobalOptions.ConfigOption);
             var configuration = ConfigurationLoader.Load(configFilePath);
-            return handler.Execute(CompareOptions.Parse(parser, configuration.Compare));
+            var options = CompareOptions.Parse(parser, configuration.Compare) with { ConfigurationWarnings = configuration.Warnings };
+            return handler.Execute(options);
         }));
 
         return compareCommand;

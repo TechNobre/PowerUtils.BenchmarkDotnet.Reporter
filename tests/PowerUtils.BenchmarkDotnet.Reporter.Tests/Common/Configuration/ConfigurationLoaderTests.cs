@@ -1665,4 +1665,105 @@ public sealed class ConfigurationLoaderTests
             File.Delete(path);
         }
     }
+
+    [Theory]
+    [InlineData("PBREPORTER_GATE__THRESHOLDMEAN")]
+    [InlineData("PBREPORTER_GATES__INPUT")]
+    [InlineData("PBREPORTER_COMPARE__INPUT")]
+    [InlineData("PBREPORTER_COMPARE")]
+    [InlineData("PBREPORTER_GATE__THRESHOLDS__first__PATTERN")]
+    [InlineData("PBREPORTER_GATE__THRESHOLDS__0__MEAN")]
+    public void ParseEnvironmentVariables_WithUnknownVariable_ShouldWarn(string key)
+    {
+        // Arrange
+        var variables = new Dictionary<string, string?> { [key] = "1ns" };
+
+
+        // Act
+        var act = ConfigurationLoader.ParseEnvironmentVariables(variables);
+
+
+        // Assert
+        act.Warnings.Should().Contain($"Unknown environment variable '{key}'. It was ignored.");
+    }
+
+    [Fact]
+    public void ParseEnvironmentVariables_WithKnownVariables_ShouldNotWarn()
+    {
+        // Arrange
+        var variables = new Dictionary<string, string?>
+        {
+            ["PBREPORTER_COMPARE__BASELINE"] = "a",
+            ["PBREPORTER_COMPARE__TARGET"] = "b",
+            ["PBREPORTER_COMPARE__FORMATS"] = "json",
+            ["PBREPORTER_COMPARE__THRESHOLD_MEAN"] = "5%",
+            ["PBREPORTER_COMPARE__THRESHOLD_ALLOCATION"] = "5%",
+            ["PBREPORTER_COMPARE__THRESHOLDS__0__PATTERN"] = "N.*",
+            ["PBREPORTER_COMPARE__THRESHOLDS__0__THRESHOLD_MEAN"] = "5%",
+            ["PBREPORTER_GATE__INPUT"] = "a",
+            ["PBREPORTER_GATE__FORMATS"] = "json",
+            ["PBREPORTER_GATE__THRESHOLD_MEAN"] = "5ns",
+            ["PBREPORTER_GATE__THRESHOLD_ALLOCATION"] = "5b",
+            ["PBREPORTER_GATE__THRESHOLDS__0__PATTERN"] = "N.*",
+            ["PBREPORTER_GATE__THRESHOLDS__0__THRESHOLD_ALLOCATION"] = "5b",
+            ["PBREPORTER_GATE__THRESHOLD_MEANS"] = "",
+            ["OTHER_GATE__INPUT"] = "a"
+        };
+
+
+        // Act
+        var act = ConfigurationLoader.ParseEnvironmentVariables(variables);
+
+
+        // Assert
+        act.Warnings.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("COMPARE")]
+    [InlineData("GATE")]
+    public void ParseEnvironmentVariables_WithScopedRuleWithoutPattern_ShouldWarn(string section)
+    {
+        // Arrange
+        var variables = new Dictionary<string, string?> { [$"PBREPORTER_{section}__THRESHOLDS__2__THRESHOLD_MEAN"] = "1ns" };
+
+
+        // Act
+        var act = ConfigurationLoader.ParseEnvironmentVariables(variables);
+
+
+        // Assert
+        act.Warnings.Should().Equal($"The environment variables 'PBREPORTER_{section}__THRESHOLDS__2__*' have no PATTERN. They were ignored.");
+    }
+
+    [Theory]
+    [InlineData("gates:\n  input: a", "Unknown section 'gates' in the configuration file. It was ignored. Supported sections: compare, gate.")]
+    [InlineData("gate: a", "The 'gate' configuration section must be a mapping. It was ignored.")]
+    [InlineData("compare:\n  - a", "The 'compare' configuration section must be a mapping. It was ignored.")]
+    [InlineData("gate:\n  thresholds:\n    thresholdMean: 1ns", "'gate.thresholds' must be a list. It was ignored.")]
+    [InlineData("compare:\n  thresholds: 5%", "'compare.thresholds' must be a list. It was ignored.")]
+    [InlineData("gate:\n  thresholds:\n    - 5ms", "A 'gate.thresholds' entry must be a mapping. It was ignored: '5ms'.")]
+    public void ParseYamlDocument_WithIgnoredContent_ShouldWarn(string yaml, string expected)
+    {
+        // Act
+        var act = ConfigurationLoader.ParseYamlDocument(YamlDocumentParser.Parse(yaml));
+
+
+        // Assert
+        act.Warnings.Should().Equal(expected);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("gate:")]
+    [InlineData("gate:\n  thresholds:\ncompare:\n  thresholds: []")]
+    public void ParseYamlDocument_WithEmptyContent_ShouldNotWarn(string yaml)
+    {
+        // Act
+        var act = ConfigurationLoader.ParseYamlDocument(YamlDocumentParser.Parse(yaml));
+
+
+        // Assert
+        act.Warnings.Should().BeEmpty();
+    }
 }

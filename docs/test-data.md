@@ -246,6 +246,10 @@ Each test data folder typically contains the following files:
 
 ---
 
+### 📄 `config-mistakes.yml` - A Configuration With Mistakes
+- **File**: `config-mistakes.yml`
+- **Purpose**: A `gates:` section (instead of `gate:`) and `thresholds` written as a mapping (instead of a list). Both are ignored with a warning, see [Ignored Settings](configuration.md#ignored-settings)
+
 ### 📄 `config.yml` - YAML Configuration File Fixture
 - **File**: `config.yml`
 - **Purpose**: A `compare:` YAML config section (global and scoped `thresholds`, `formats`) pointing at `report-01`/`report-02`, used as the literal example backing [Configuration](configuration.md)'s config-file walkthrough

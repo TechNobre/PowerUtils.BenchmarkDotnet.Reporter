@@ -319,4 +319,30 @@ public sealed class GateHandlerTests
         // Assert
         act.Should().Be(Constants.ExitCodes.ERROR);
     }
+
+    [Fact]
+    public void When_The_Configuration_Has_Warnings_Should_Add_Them_To_The_Report()
+    {
+        // Arrange
+        _benchmarks = [new() { FullName = "Benchmark1", Statistics = new() { Mean = 12 } }];
+
+        GateReport? report = null;
+        _exporter.When(e => e.Generate(Arg.Any<GateReport>(), Arg.Any<string>()))
+            .Do(call => report = call.Arg<GateReport>());
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Input = "input",
+            Formats = ["xpto"],
+            FailOnWarnings = true,
+            ConfigurationWarnings = ["ignored setting"]
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.WARNING);
+        report!.Warnings.Should().Contain("ignored setting");
+    }
 }

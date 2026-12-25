@@ -1,0 +1,8 @@
+# Each block below has a mistake that used to be ignored without any message
+gates:
+  thresholds:
+    - thresholdMean: 1ns
+
+gate:
+  thresholds:
+    thresholdMean: 1ns

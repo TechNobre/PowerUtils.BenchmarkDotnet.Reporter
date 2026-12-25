@@ -16,6 +16,7 @@ public sealed record GateOptions
     public IReadOnlyList<string> Formats { get; init; } = [];
     public string Output { get; init; } = default!;
     public bool FailOnWarnings { get; init; }
+    public IReadOnlyList<string> ConfigurationWarnings { get; init; } = [];
 
 
     public static readonly Option<string> InputOption

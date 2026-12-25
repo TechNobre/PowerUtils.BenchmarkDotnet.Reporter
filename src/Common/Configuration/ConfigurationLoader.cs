@@ -35,11 +35,15 @@ public static class ConfigurationLoader
         var fileConfiguration = _loadFromFile(explicitConfigFilePath, workingDirectory);
         var envConfiguration = ParseEnvironmentVariables(_readEnvironmentVariables());
 
-        return new PbReporterConfiguration
+        var configuration = new PbReporterConfiguration
         {
             Compare = _mergeCompareSections(fileConfiguration.Compare, envConfiguration.Compare),
             Gate = _mergeGateSections(fileConfiguration.Gate, envConfiguration.Gate)
         };
+        configuration.Warnings.AddRange(fileConfiguration.Warnings);
+        configuration.Warnings.AddRange(envConfiguration.Warnings);
+
+        return configuration;
     }
 
     public static PbReporterConfiguration ParseEnvironmentVariables(IReadOnlyDictionary<string, string?> environmentVariables)
@@ -48,7 +52,8 @@ public static class ConfigurationLoader
         var compareScopedEntries = new SortedDictionary<int, ScopedThresholdConfig>();
         var gateScopedEntries = new SortedDictionary<int, ScopedThresholdConfig>();
 
-        foreach(var (key, value) in environmentVariables)
+        // Sorted, so the warnings always come in the same order
+        foreach(var (key, value) in environmentVariables.OrderBy(v => v.Key, StringComparer.Ordinal))
         {
             if(string.IsNullOrWhiteSpace(value) || !key.StartsWith(ENV_VAR_PREFIX, StringComparison.OrdinalIgnoreCase))
             {
@@ -56,9 +61,17 @@ public static class ConfigurationLoader
             }
 
             var segments = key[ENV_VAR_PREFIX.Length..].Split(_segmentSeparator, StringSplitOptions.RemoveEmptyEntries);
-            _applyCompare(configuration, compareScopedEntries, segments, value);
-            _applyGate(configuration, gateScopedEntries, segments, value);
+            var isKnown = _applyCompare(configuration, compareScopedEntries, segments, value)
+                || _applyGate(configuration, gateScopedEntries, segments, value);
+
+            if(!isKnown)
+            {
+                configuration.Warnings.Add($"Unknown environment variable '{key}'. It was ignored.");
+            }
         }
+
+        _warnEntriesWithoutPattern(configuration, "COMPARE", compareScopedEntries);
+        _warnEntriesWithoutPattern(configuration, "GATE", gateScopedEntries);
 
         if(compareScopedEntries.Count > 0)
         {
@@ -79,21 +92,46 @@ public static class ConfigurationLoader
     {
         var configuration = new PbReporterConfiguration();
 
-        if(document.TryGetValue("compare", out var compareNode) && compareNode is IReadOnlyDictionary<string, object?> compareMapping)
+        foreach(var (name, node) in document)
         {
-            configuration.Compare = _parseCompareSection(compareMapping);
-        }
-
-        if(document.TryGetValue("gate", out var gateNode) && gateNode is IReadOnlyDictionary<string, object?> gateMapping)
-        {
-            configuration.Gate = _parseGateSection(gateMapping);
+            var isCompare = name.Equals("compare", StringComparison.OrdinalIgnoreCase);
+            if(!isCompare && !name.Equals("gate", StringComparison.OrdinalIgnoreCase))
+            {
+                configuration.Warnings.Add($"Unknown section '{name}' in the configuration file. It was ignored. Supported sections: compare, gate.");
+            }
+            else if(node is IReadOnlyDictionary<string, object?> mapping)
+            {
+                if(isCompare)
+                {
+                    configuration.Compare = _parseCompareSection(mapping, configuration.Warnings);
+                }
+                else
+                {
+                    configuration.Gate = _parseGateSection(mapping, configuration.Warnings);
+                }
+            }
+            else if(node is not null)
+            {
+                configuration.Warnings.Add($"The '{name}' configuration section must be a mapping. It was ignored.");
+            }
         }
 
         return configuration;
     }
 
+    private static void _warnEntriesWithoutPattern(
+        PbReporterConfiguration configuration,
+        string section,
+        SortedDictionary<int, ScopedThresholdConfig> scopedEntries)
+    {
+        foreach(var (index, _) in scopedEntries.Where(e => e.Value.Pattern is null))
+        {
+            configuration.Warnings.Add($"The environment variables '{ENV_VAR_PREFIX}{section}__THRESHOLDS__{index}__*' have no PATTERN. They were ignored.");
+        }
+    }
 
-    private static void _applyCompare(
+
+    private static bool _applyCompare(
         PbReporterConfiguration configuration,
         SortedDictionary<int, ScopedThresholdConfig> scopedEntries,
         string[] segments,
@@ -101,7 +139,7 @@ public static class ConfigurationLoader
     {
         if(segments.Length < 2 || !segments[0].Equals("COMPARE", StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            return false;
         }
 
         configuration.Compare ??= new CompareConfigurationSection();
@@ -128,11 +166,17 @@ public static class ConfigurationLoader
         }
         else if(segments.Length == 4 && segments[1].Equals("THRESHOLDS", StringComparison.OrdinalIgnoreCase))
         {
-            _applyScopedThresholdField(scopedEntries, segments[2], segments[3], value);
+            return _applyScopedThresholdField(scopedEntries, segments[2], segments[3], value);
         }
+        else
+        {
+            return false;
+        }
+
+        return true;
     }
 
-    private static void _applyGate(
+    private static bool _applyGate(
         PbReporterConfiguration configuration,
         SortedDictionary<int, ScopedThresholdConfig> scopedEntries,
         string[] segments,
@@ -140,7 +184,7 @@ public static class ConfigurationLoader
     {
         if(segments.Length < 2 || !segments[0].Equals("GATE", StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            return false;
         }
 
         configuration.Gate ??= new GateConfigurationSection();
@@ -163,12 +207,18 @@ public static class ConfigurationLoader
         }
         else if(segments.Length == 4 && segments[1].Equals("THRESHOLDS", StringComparison.OrdinalIgnoreCase))
         {
-            _applyScopedThresholdField(scopedEntries, segments[2], segments[3], value);
+            return _applyScopedThresholdField(scopedEntries, segments[2], segments[3], value);
         }
+        else
+        {
+            return false;
+        }
+
+        return true;
     }
 
     // Shared mechanics only: each command still owns its section type, keys and env-var prefix.
-    private static void _applyScopedThresholdField(
+    private static bool _applyScopedThresholdField(
         SortedDictionary<int, ScopedThresholdConfig> scopedEntries,
         string indexSegment,
         string fieldSegment,
@@ -176,7 +226,7 @@ public static class ConfigurationLoader
     {
         if(!int.TryParse(indexSegment, out var index))
         {
-            return;
+            return false;
         }
 
         if(!scopedEntries.TryGetValue(index, out var entry))
@@ -197,6 +247,12 @@ public static class ConfigurationLoader
         {
             entry.ThresholdAllocation = value;
         }
+        else
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private static void _assertNoUnknownKeys(
@@ -214,7 +270,7 @@ public static class ConfigurationLoader
         }
     }
 
-    private static CompareConfigurationSection _parseCompareSection(IReadOnlyDictionary<string, object?> mapping)
+    private static CompareConfigurationSection _parseCompareSection(IReadOnlyDictionary<string, object?> mapping, List<string> warnings)
     {
         _assertNoUnknownKeys(mapping, "the 'compare' configuration section", _compareKnownKeys);
 
@@ -225,7 +281,7 @@ public static class ConfigurationLoader
             Formats = _getStringList(mapping, "formats")
         };
 
-        if(_parseThresholds(mapping, "compare") is { } thresholds)
+        if(_parseThresholds(mapping, "compare", warnings) is { } thresholds)
         {
             section.ThresholdMean = thresholds.GlobalMean;
             section.ThresholdAllocation = thresholds.GlobalAllocation;
@@ -235,7 +291,7 @@ public static class ConfigurationLoader
         return section;
     }
 
-    private static GateConfigurationSection _parseGateSection(IReadOnlyDictionary<string, object?> mapping)
+    private static GateConfigurationSection _parseGateSection(IReadOnlyDictionary<string, object?> mapping, List<string> warnings)
     {
         _assertNoUnknownKeys(mapping, "the 'gate' configuration section", _gateKnownKeys);
 
@@ -245,7 +301,7 @@ public static class ConfigurationLoader
             Formats = _getStringList(mapping, "formats")
         };
 
-        if(_parseThresholds(mapping, "gate") is { } thresholds)
+        if(_parseThresholds(mapping, "gate", warnings) is { } thresholds)
         {
             section.ThresholdMean = thresholds.GlobalMean;
             section.ThresholdAllocation = thresholds.GlobalAllocation;
@@ -258,10 +314,16 @@ public static class ConfigurationLoader
     private sealed record ParsedThresholds(List<ScopedThresholdConfig> Scoped, string? GlobalMean, string? GlobalAllocation);
 
     // Shared mechanics only: the caller decides which section receives the result.
-    private static ParsedThresholds? _parseThresholds(IReadOnlyDictionary<string, object?> mapping, string sectionName)
+    private static ParsedThresholds? _parseThresholds(IReadOnlyDictionary<string, object?> mapping, string sectionName, List<string> warnings)
     {
-        if(!mapping.TryGetValue("thresholds", out var thresholdsNode) || thresholdsNode is not IReadOnlyList<object?> thresholdsList)
+        if(!mapping.TryGetValue("thresholds", out var thresholdsNode) || thresholdsNode is null)
         {
+            return null;
+        }
+
+        if(thresholdsNode is not IReadOnlyList<object?> thresholdsList)
+        {
+            warnings.Add($"'{sectionName}.thresholds' must be a list. It was ignored.");
             return null;
         }
 
@@ -269,8 +331,14 @@ public static class ConfigurationLoader
         string? globalMean = null;
         string? globalAllocation = null;
 
-        foreach(var item in thresholdsList.OfType<IReadOnlyDictionary<string, object?>>())
+        foreach(var node in thresholdsList)
         {
+            if(node is not IReadOnlyDictionary<string, object?> item)
+            {
+                warnings.Add($"A '{sectionName}.thresholds' entry must be a mapping. It was ignored: '{node}'.");
+                continue;
+            }
+
             _assertNoUnknownKeys(item, $"a '{sectionName}.thresholds' entry", _thresholdEntryKnownKeys);
 
             var pattern = _getString(item, "pattern");

@@ -36,6 +36,7 @@ public sealed class CompareHandler(
         var targetBenchmarks = _readBenchmarks(options.Target);
 
         var report = new ComparerReport();
+        report.Warnings.AddRange(options.ConfigurationWarnings);
 
         _compare(report, baselineBenchmarks, targetBenchmarks);
 

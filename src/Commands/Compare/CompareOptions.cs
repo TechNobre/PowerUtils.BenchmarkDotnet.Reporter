@@ -17,6 +17,7 @@ public sealed record CompareOptions
     public IReadOnlyList<string> Formats { get; init; } = [];
     public string Output { get; init; } = default!;
     public bool FailOnWarnings { get; init; }
+    public IReadOnlyList<string> ConfigurationWarnings { get; init; } = [];
     public bool FailOnThresholdHit { get; init; }
 
 
