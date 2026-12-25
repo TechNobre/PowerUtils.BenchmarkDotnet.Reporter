@@ -264,4 +264,59 @@ public sealed class GateHandlerTests
         // Assert
         _serviceProvider.Received(2).GetRequiredKeyedService(typeof(IExporter), Arg.Any<object?>());
     }
+
+    [Fact]
+    public void When_A_Benchmark_Has_No_Statistics_Should_Report_A_Failure_Instead_Of_A_Result()
+    {
+        // Arrange
+        _benchmarks = [
+            new() { FullName = "Works", Statistics = new() { Mean = 12 } },
+            new() { FullName = "Crashes" }
+        ];
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Input = "input",
+            Formats = ["xpto"]
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.ERROR);
+        _exporter
+            .Received()
+            .Generate(
+                Arg.Is<GateReport>(i =>
+                    i.Results.Single().FullName == "Works" &&
+                    i.Failures.Single() == "Benchmark 'Crashes' has no results. It failed to run."),
+                Arg.Any<string>());
+    }
+
+    [Fact]
+    public void When_Has_Failures_Should_Take_Precedence_Over_Thresholds_And_Warnings()
+    {
+        // Arrange
+        _benchmarks = [new() { FullName = "Crashes" }];
+        _validator
+            .ValidateHostEnvironment(Arg.Any<List<BenchmarkReport>>())
+            .Returns(["warning"]);
+        _validator
+            .When(v => v.EvaluateThresholds(Arg.Any<GateReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>()))
+            .Do(ci => ci.ArgAt<GateReport>(0).HitThresholds.Add("hit"));
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Input = "input",
+            Formats = ["xpto"],
+            FailOnWarnings = true
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.ERROR);
+    }
 }

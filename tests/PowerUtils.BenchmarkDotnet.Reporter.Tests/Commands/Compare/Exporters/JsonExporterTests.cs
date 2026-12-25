@@ -29,6 +29,7 @@ public sealed class JsonExporterTests
         // Assert
         _output.Should().Be("""
             {
+              "Failures": [],
               "Warnings": [],
               "Comparisons": [],
               "HitThresholds": []

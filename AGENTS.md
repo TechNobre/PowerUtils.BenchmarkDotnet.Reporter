@@ -21,7 +21,7 @@ This file provides guidance to AI coding assistants (Claude Code, GitHub Copilot
 - This tool is designed to be run in CI/CD pipelines
 - Distributed as a NuGet tool package (`PackAsTool`)
 - **Entry point**: `src/Program.cs` - wires up DI and registers the available command modules
-- **Exit codes** (`src/Common/Constants.cs`): `0` = success, `2` = warnings generated, `3` = a threshold was hit
+- **Exit codes** (`src/Common/Constants.cs`): `0` = success, `1` = error or a benchmark that failed to run (`gate` input, `compare` target), `2` = warnings generated, `3` = a threshold was hit
 
 ### Features
 
@@ -63,7 +63,7 @@ Compares two BenchmarkDotNet JSON reports between a baseline and a target, compu
 | `console` | `ConsoleExporter` | Prints a table to stdout; no file written |
 | `markdown` | `MarkdownExporter` | `benchmark-comparison-report.md` |
 | `json` | `JsonExporter` | `benchmark-comparison-report.json` |
-| `hit-txt` | `HitTxtExporter` | `benchmark-comparison-hits.txt` (only when thresholds are hit) |
+| `hit-txt` | `HitTxtExporter` | `benchmark-comparison-hits.txt` (only when there are failures, warnings or threshold hits) |
 
 **Host-environment validation**: `src/Commands/Compare/CompareValidator.cs` compares the host environment of the baseline and target (OS, processor, core counts, etc.) and emits warnings when they differ, so diffs measured on mismatched hardware are flagged.
 
@@ -100,7 +100,7 @@ Unlike `compare`, `gate` has **no** `--fail-on-threshold-hit` flag: checking thr
 | `console` | `ConsoleExporter` | Prints a table to stdout; no file written |
 | `markdown` | `MarkdownExporter` | `benchmark-gate-report.md` |
 | `json` | `JsonExporter` | `benchmark-gate-report.json` |
-| `hit-txt` | `HitTxtExporter` | `benchmark-gate-hits.txt` (when thresholds are hit or warnings are present) |
+| `hit-txt` | `HitTxtExporter` | `benchmark-gate-hits.txt` (when there are failures, warnings or threshold hits) |
 
 **RELEASE-mode validation**: `src/Commands/Gate/GateValidator.cs` warns per benchmark when its report wasn't built in RELEASE configuration - the single-report analogue of `compare`'s host-environment check.
 
@@ -200,7 +200,7 @@ src/
         HitTxtExporter.cs                      - Writes `benchmark-comparison-hits.txt`
         ExporterFormats.cs                     - Supported format keys
       Models/
-        ComparerReport.cs                      - Output model: warnings, comparisons, and hit thresholds
+        ComparerReport.cs                      - Output model: failures, warnings, comparisons, and hit thresholds
         MetricComparison.cs                    - Computes diff/diff percentage/status for a single metric
         ComparisonStatus.cs                    - Enum: Better | Worse | Equal | New | Removed
         TimeThreshold.cs                       - Parses `-tm` values (e.g. "5%", "10ms") with percentage support
@@ -220,7 +220,7 @@ src/
         HitTxtExporter.cs                      - Writes `benchmark-gate-hits.txt`
         ExporterFormats.cs                     - Supported format keys
       Models/
-        GateReport.cs                          - Output model: warnings, per-benchmark results, and hit thresholds
+        GateReport.cs                          - Output model: failures, warnings, per-benchmark results, and hit thresholds
         TimeThreshold.cs                       - Parses `-tm` values (e.g. "10ms") - no `%` unit, unlike Compare's
         MemoryThreshold.cs                     - Parses `-ta` values (e.g. "10kb") - no `%` unit, unlike Compare's
       GateCommand.cs                           - Builds the `gate` command, binds its options, and loads configuration
@@ -235,7 +235,9 @@ src/
       YamlDocumentParser.cs                    - Minimal block-style YAML subset parser (no external dependency)
     Models/
       JsonBenchmarkReports.cs                  - Deserialized BenchmarkDotNet JSON schema root, shared by Compare and Gate
+      EmptyStringAsNullDecimalConverter.cs     - Reads the `""` that BenchmarkDotNet writes for a statistic it can't calculate
     BenchmarkReportLoader.cs                   - Resolves a file/folder path to report(s) and deserializes them, shared by Compare and Gate
+    BenchmarkFailures.cs                       - Detects a benchmark that failed to run (no statistics) and words its message
     BenchmarkReportValidator.cs                - `AddIfNotRelease()`: shared RELEASE-mode warning check used by the validators
     NumericUnitParser.cs                       - Shared numeric+unit tokenizer used by both Compare's and Gate's threshold value objects
     ThresholdResolver.cs                       - Specificity-sort + first-match rule resolution, shared by Compare's and Gate's validators
@@ -272,6 +274,7 @@ User-facing documentation is split by audience/depth, not duplicated across file
 | `docs/commands/<command>.md` | End users | One file per CLI command: full option table, examples, output format, exit codes. Today: `docs/commands/compare.md`, `docs/commands/gate.md`. |
 | `docs/configuration.md` | End users | The cross-cutting env var / YAML config file mechanism (naming convention, precedence) shared by every command - not duplicated per-command. |
 | `docs/exit-codes.md`, `docs/threshold-units.md` | End users | Cross-cutting references for exit codes and threshold value/unit syntax shared by every command. |
+| `docs/breaking-changes.md` | End users upgrading | What changed in each major version and how to proceed. |
 | `docs/github-actions-setup.md`, `docs/test-data.md` | End users / contributors | Existing standalone guides; unchanged by this structure. |
 | `.claude/skills/*/SKILL.md` | AI agents (this file's audience) | Implementation recipes - *how* to build a feature consistently (e.g. `configuration-conventions` for wiring a new option's CLI/env/YAML shapes), not *how to use* the finished feature. Skills and `docs/` intentionally don't duplicate each other: skills are for implementers, `docs/` is for users. |
 | `AGENTS.md` (this file) | AI agents | Architecture, conventions, and pointers into the above - not a copy of their content. Keep option tables here terse (names/aliases only); link to `docs/commands/*.md` for descriptions. |

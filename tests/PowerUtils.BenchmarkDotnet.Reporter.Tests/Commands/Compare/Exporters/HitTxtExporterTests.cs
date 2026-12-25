@@ -134,4 +134,24 @@ public sealed class HitTxtExporterTests
         // Assert
         File.Exists(expectedFileName).Should().BeTrue();
     }
+
+    [Fact]
+    public void Should_Generate_Report_With_Failures_Before_Warnings()
+    {
+        // Arrange
+        var report = new ComparerReport
+        {
+            Failures = ["Failure 1"],
+            Warnings = ["Warning 1"]
+        };
+
+
+        // Act
+        _exporter.Generate(report, "");
+
+
+        // Assert
+        _output[0].Should().Be("Failure 1");
+        _output[1].Should().Be("Warning 1");
+    }
 }

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
 
@@ -85,8 +86,10 @@ public sealed class BenchmarkReport
         public decimal StandardError { get; set; }
         public decimal Variance { get; set; }
         public decimal StandardDeviation { get; set; }
-        public decimal Skewness { get; set; }
-        public decimal Kurtosis { get; set; }
+        [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+        public decimal? Skewness { get; set; }
+        [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+        public decimal? Kurtosis { get; set; }
         public ConfidenceIntervalRecord? ConfidenceInterval { get; set; }
         public PercentilesRecord? Percentiles { get; set; }
 
@@ -98,9 +101,12 @@ public sealed class BenchmarkReport
             public decimal Mean { get; set; }
             public decimal StandardError { get; set; }
             public int Level { get; set; }
-            public decimal Margin { get; set; }
-            public decimal Lower { get; set; }
-            public decimal Upper { get; set; }
+            [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+            public decimal? Margin { get; set; }
+            [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+            public decimal? Lower { get; set; }
+            [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+            public decimal? Upper { get; set; }
         }
 
         public sealed class PercentilesRecord
@@ -123,7 +129,7 @@ public sealed class BenchmarkReport
         public int Gen1Collections { get; set; }
         public int Gen2Collections { get; set; }
         public long TotalOperations { get; set; }
-        public long BytesAllocatedPerOperation { get; set; }
+        public long? BytesAllocatedPerOperation { get; set; }
     }
 
     public sealed class MeasurementRecord

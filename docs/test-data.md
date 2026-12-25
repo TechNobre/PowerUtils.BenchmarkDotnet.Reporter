@@ -157,6 +157,41 @@ Each test data folder typically contains the following files:
 
 ---
 
+### 📊 `report-30` - Parser Operations (Healthy Baseline)
+- **File**: `Demo.Benchmarks.ParserBenchmarks-report-full.json`
+- **Environment**: Windows 11 (10.0.26300), BenchmarkDotNet 0.15.8, with `MemoryDiagnoser`
+- **Purpose**: Baseline for `report-31` and `report-32`
+
+| Method | Mean      | Allocated |
+|--------|-----------|-----------|
+| Concat | 10.819 ns | 56 B      |
+| Join   | 16.679 ns | 56 B      |
+| Parse  | 11.492 ns | 0 B       |
+
+---
+
+### 📊 `report-31`, `report-32` - A Failed Benchmark
+- **File**: `Demo.Benchmarks.ParserBenchmarks-report-full.json` in each folder
+- **Environment**: Same as `report-30`
+- **Purpose**: `Parse` throws an exception, so it has `"Statistics": null`. `Concat` and `Join` run normally
+  - `report-31`: with `MemoryDiagnoser`, so it also has `"BytesAllocatedPerOperation": null`
+  - `report-32`: without `MemoryDiagnoser`
+
+**Best for**: Testing [failed benchmarks](commands/compare.md#failed-benchmarks)
+
+---
+
+### 📊 `report-33` - Less Than Three Measurements
+- **Files**:
+  - `OneMeasurement-report-full.json`
+  - `TwoMeasurements-report-full.json`
+- **Environment**: Same as `report-30`
+- **Purpose**: BenchmarkDotNet writes `""` for the statistics it can't calculate: `Skewness` and `Kurtosis` (one measurement), and the `ConfidenceInterval` bounds (one or two)
+
+**Best for**: Testing that reports from very short runs are read
+
+---
+
 ### 📄 `config.yml` - YAML Configuration File Fixture
 - **File**: `config.yml`
 - **Purpose**: A `compare:` YAML config section (global and scoped `thresholds`, `formats`) pointing at `report-01`/`report-02`, used as the literal example backing [Configuration](configuration.md)'s config-file walkthrough
@@ -221,3 +256,17 @@ Each test data folder typically contains the following files:
 - **GenerateString**:
   - Mean: `-0.48%`
   - Allocated: `+9.89%`
+
+---
+
+### 🔄 `report-30` vs `report-31` or `report-32` - A Benchmark Starts Failing
+- **Baseline**: `report-30`
+- **Target**: `report-31` or `report-32`
+
+**Expected Results**:
+- **Parse**: listed under `Failures`, no comparison row
+- **Exit code**: `1`
+
+Swapping baseline and target gives a warning for **Parse**, shows it as `[NEW]` and exits with `0`.
+
+**Use Case**: Test that a failed benchmark fails the run

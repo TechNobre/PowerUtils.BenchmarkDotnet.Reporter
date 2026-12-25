@@ -55,8 +55,8 @@ public sealed class CompareHandlerTests
     public void When_Have_Baseline_And_Target_Equivalent_Shouldnt_Generate_Warning()
     {
         // Arrange
-        _baselineBenchmarks = [new() { Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
-        _targetBenchmarks = [new() { Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
+        _baselineBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
+        _targetBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
 
         var validator = new CompareValidator();
 
@@ -86,7 +86,7 @@ public sealed class CompareHandlerTests
     public void When_Comparison_Generate_Warning_And_FailOnWarnings_Is_False_Should_Return_Success_ExitCode()
     {
         // Arrange
-        _baselineBenchmarks = [new() { Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
+        _baselineBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
         var expectedMessage = Guid.NewGuid().ToString();
 
         _validator
@@ -114,7 +114,7 @@ public sealed class CompareHandlerTests
     public void When_Comparison_Generate_Warning_And_FailOnWarnings_Is_True_Should_Return_Failure_Warning_ExitCode()
     {
         // Arrange
-        _baselineBenchmarks = [new() { Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
+        _baselineBenchmarks = [new() { Statistics = new(), Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE" } } }];
         var expectedMessage = Guid.NewGuid().ToString();
 
         _validator
@@ -287,6 +287,7 @@ public sealed class CompareHandlerTests
         _targetBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     BytesAllocatedPerOperation = 120
@@ -319,6 +320,7 @@ public sealed class CompareHandlerTests
         _targetBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Type = "TargetType",
                 Method = "TargetMethod",
                 FullName = "TargetFullName",
@@ -559,6 +561,7 @@ public sealed class CompareHandlerTests
         _baselineBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     Gen0Collections = 20000,
@@ -592,6 +595,7 @@ public sealed class CompareHandlerTests
         _targetBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     Gen0Collections = 2000,
@@ -625,6 +629,7 @@ public sealed class CompareHandlerTests
         _baselineBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     Gen1Collections = 20000,
@@ -658,6 +663,7 @@ public sealed class CompareHandlerTests
         _targetBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     Gen1Collections = 2000,
@@ -691,6 +697,7 @@ public sealed class CompareHandlerTests
         _baselineBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     Gen2Collections = 20000,
@@ -724,6 +731,7 @@ public sealed class CompareHandlerTests
         _targetBenchmarks = [
             new()
             {
+                Statistics = new(),
                 Memory = new()
                 {
                     Gen2Collections = 2000,
@@ -842,5 +850,144 @@ public sealed class CompareHandlerTests
                 Arg.Is<ComparerReport>(i => i.HitThresholds.Count > 0),
                 Arg.Any<string>());
         act.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void When_Target_Benchmark_Has_No_Statistics_Should_Report_One_Failure_And_No_Comparison(bool baselineRan)
+    {
+        // Arrange
+        _baselineBenchmarks = [new() { FullName = "Crashes", Statistics = baselineRan ? new() { Mean = 12 } : null }];
+        _targetBenchmarks = [new() { FullName = "Crashes" }];
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"]
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.ERROR);
+        _exporter
+            .Received()
+            .Generate(
+                Arg.Is<ComparerReport>(i =>
+                    i.Comparisons.Count == 0 &&
+                    i.Warnings.Count == 0 &&
+                    i.Failures.Single() == "Benchmark 'Crashes' has no results. It failed to run."),
+                Arg.Any<string>());
+    }
+
+    [Fact]
+    public void When_A_New_Target_Benchmark_Has_No_Statistics_Should_Report_A_Failure()
+    {
+        // Arrange
+        _targetBenchmarks = [new() { FullName = "Crashes", Memory = new() { BytesAllocatedPerOperation = 8 } }];
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"]
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.ERROR);
+        _exporter
+            .Received()
+            .Generate(
+                Arg.Is<ComparerReport>(i => i.Comparisons.Count == 0 && i.Failures.Count == 1),
+                Arg.Any<string>());
+    }
+
+    [Theory]
+    [InlineData(false, Constants.ExitCodes.SUCCESS)]
+    [InlineData(true, Constants.ExitCodes.WARNING)]
+    public void When_Only_The_Baseline_Benchmark_Has_No_Statistics_Should_Warn_And_Keep_The_Target_As_New(bool failOnWarnings, int expectedExitCode)
+    {
+        // Arrange
+        _baselineBenchmarks = [new() { FullName = "Fixed" }];
+        _targetBenchmarks = [new() { FullName = "Fixed", Statistics = new() { Mean = 12 } }];
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"],
+            FailOnWarnings = failOnWarnings
+        });
+
+
+        // Assert
+        act.Should().Be(expectedExitCode);
+        _exporter
+            .Received()
+            .Generate(
+                Arg.Is<ComparerReport>(i =>
+                    i.Failures.Count == 0 &&
+                    i.Warnings.Single() == "Baseline benchmark 'Fixed' has no results. It failed to run." &&
+                    i.Comparisons.Single().Mean!.Status == ComparisonStatus.New),
+                Arg.Any<string>());
+    }
+
+    [Fact]
+    public void When_A_Removed_Baseline_Benchmark_Has_No_Statistics_Should_Only_Warn()
+    {
+        // Arrange
+        _baselineBenchmarks = [new() { FullName = "Crashes" }];
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"]
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.SUCCESS);
+        _exporter
+            .Received()
+            .Generate(
+                Arg.Is<ComparerReport>(i => i.Comparisons.Count == 0 && i.Warnings.Count == 1),
+                Arg.Any<string>());
+    }
+
+    [Fact]
+    public void When_Has_Failures_Should_Take_Precedence_Over_Thresholds_And_Warnings()
+    {
+        // Arrange
+        _baselineBenchmarks = [new() { FullName = "Fixed" }];
+        _targetBenchmarks = [new() { FullName = "Crashes" }];
+        _validator
+            .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>()))
+            .Do(ci => ci.ArgAt<ComparerReport>(0).HitThresholds.Add("hit"));
+
+
+        // Act
+        var act = _handler.Execute(new()
+        {
+            Baseline = "baseline",
+            Target = "target",
+            Formats = ["xpto"],
+            FailOnWarnings = true,
+            FailOnThresholdHit = true
+        });
+
+
+        // Assert
+        act.Should().Be(Constants.ExitCodes.ERROR);
     }
 }

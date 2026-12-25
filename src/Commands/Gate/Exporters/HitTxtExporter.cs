@@ -13,6 +13,11 @@ public sealed class HitTxtExporter(FileWriter writer) : IExporter
     {
         var sb = new StringBuilder();
 
+        foreach(var failure in report.Failures)
+        {
+            sb.AppendLine(failure);
+        }
+
         foreach(var warning in report.Warnings)
         {
             sb.AppendLine(warning);

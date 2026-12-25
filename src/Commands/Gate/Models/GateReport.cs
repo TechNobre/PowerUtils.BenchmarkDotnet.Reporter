@@ -4,6 +4,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
 
 public sealed class GateReport
 {
+    public List<string> Failures { get; init; } = [];
     public List<string> Warnings { get; init; } = [];
     public List<Result> Results { get; init; } = [];
     public List<string> HitThresholds { get; init; } = [];

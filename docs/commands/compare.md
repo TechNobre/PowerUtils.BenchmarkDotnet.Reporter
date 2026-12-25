@@ -13,6 +13,7 @@ pbreporter compare -b baseline-full.json -t target-full.json
   - [Scoped Thresholds](#scoped-thresholds)
 - [Example of usage](#example-of-usage)
 - [Output Metrics](#output-metrics)
+- [Failed Benchmarks](#failed-benchmarks)
 - [Error Handling Options](#error-handling-options)
 
 
@@ -85,7 +86,7 @@ pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -ta 12b
 ```bash
 pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -f hit-txt
 ```
-> Note: The `hit-txt` format will only generate when at least one threshold is hit.
+> Note: The `hit-txt` format generates when at least one threshold is hit, or a warning or failure is present.
 
 **With scoped thresholds**
 ```bash
@@ -131,6 +132,20 @@ The comparison report includes the following metrics for each benchmark:
 | **Allocated** | Bytes allocated per operation (baseline/target), scaled for display; % change shown when available |
 
 > Note: GC collection columns (Gen0, Gen1, Gen2) are only shown when at least one benchmark in the report has non-zero GC data. The `json` format always includes `Gen0Collections`, `Gen1Collections`, and `Gen2Collections` fields in each comparison object.
+
+
+
+## Failed Benchmarks
+
+BenchmarkDotNet writes no statistics for a benchmark it couldn't measure, for example when it throws. One that failed in the target is listed under `Failures` in every output format and the run exits with code `1`. One that failed only in the baseline is a warning. The other results are still reported.
+
+| Where it failed | Result |
+|-----------------|--------|
+| Target (with or without a healthy baseline) | Failure, exit code `1`, even without `--fail-on-threshold-hit`. No comparison row |
+| Baseline only | Warning (exit code `2` with `--fail-on-warnings`). The target is shown as `[NEW]` |
+| Baseline only, and removed from the target | Warning |
+
+> **Breaking change in 2.0.0:** versions 1.x passed these runs (without `MemoryDiagnoser`) or rejected the whole report (with it). To get a passing run, fix the benchmark or leave it out of the BenchmarkDotNet run. See [Breaking Changes](../breaking-changes.md).
 
 
 

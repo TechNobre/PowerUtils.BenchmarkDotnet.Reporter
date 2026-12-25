@@ -176,4 +176,30 @@ public sealed class ConsoleExporterTests : IDisposable
             lines[i].Should().Be(expectedLines[i]);
         }
     }
+
+    [Fact]
+    public void When_Has_Failures_Should_Print_Them_Before_The_Results()
+    {
+        // Arrange
+        var report = new GateReport
+        {
+            Failures = ["Failure 1", "Failure 2"]
+        };
+
+
+        // Act
+        _exporter.Generate(report, "");
+
+
+        // Assert
+        _stringBuilder.ToString().Should().Contain(string.Join(Environment.NewLine,
+            "❌ FAILURES:",
+            "",
+            "   • Failure 1",
+            "   • Failure 2",
+            "",
+            ".................................................................................",
+            "",
+            "📊 RESULTS:"));
+    }
 }
