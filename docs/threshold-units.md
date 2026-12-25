@@ -40,3 +40,10 @@ Use these units with `--threshold-mean` (`-tm`) and `--threshold-allocation` (`-
 `compare` also accepts `%` for time and memory thresholds. A percentage is relative to the baseline value, for example `5%`. When the baseline allocation is 0 B there is no percentage to compute, so any growth hits an allocation threshold. This doesn't apply to the mean: a mean of 0 is measurement noise.
 
 `gate` accepts only absolute time and memory thresholds because it checks one report without a baseline. It does not accept `%`.
+
+
+
+## Time Thresholds and Noise
+
+In `compare`, a time threshold counts only when the difference is also statistically significant. See [Measurement Noise](commands/compare.md#measurement-noise).
+

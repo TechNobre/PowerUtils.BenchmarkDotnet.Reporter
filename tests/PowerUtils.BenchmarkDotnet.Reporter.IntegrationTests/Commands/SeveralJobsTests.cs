@@ -65,7 +65,7 @@ public sealed class SeveralJobsTests
 
 
         // Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "50%", "-ft", "-fw");
+        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "50%", "-ft");
 
 
         // Assert

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 
 public sealed record MetricComparison
@@ -13,11 +15,23 @@ public sealed record MetricComparison
     public decimal? DiffPercentage { get; private set; }
     public ComparisonStatus Status { get; private set; }
 
+    /// <summary>Only the execution time has it, when there are enough measurements to test the noise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? PValue { get; private set; }
+
     private MetricComparison() { }
 
 
-    public static MetricComparison? CalculateExecutionTime(decimal? baseline, decimal? target)
-        => _calculate(baseline, target, DEFAULT_UNIT_EXECUTION_TIME);
+    public static MetricComparison? CalculateExecutionTime(decimal? baseline, decimal? target, double? pValue = null)
+    {
+        var comparison = _calculate(baseline, target, DEFAULT_UNIT_EXECUTION_TIME);
+        if(comparison is not null)
+        {
+            comparison.PValue = pValue;
+        }
+
+        return comparison;
+    }
 
     public static MetricComparison? CalculateMemoryUsage(decimal? baseline, decimal? target)
         => _calculate(baseline, target, DEFAULT_UNIT_MEMORY_USAGE);

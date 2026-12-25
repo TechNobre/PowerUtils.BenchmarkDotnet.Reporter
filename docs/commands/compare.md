@@ -4,6 +4,11 @@
 
 Compares two benchmark reports and generates a report with the differences.
 
+> [!IMPORTANT]
+> **To decide whether the time of two benchmarks really differs, `compare` uses the Mann-Whitney U test, with p < 0.05.**
+> A `--threshold-mean` is hit only when the difference is above the threshold **and** the test says it isn't just noise.
+> See [Measurement Noise](#measurement-noise) for how it works.
+
 **Example:**
 ```bash
 pbreporter compare -b baseline-full.json -t target-full.json
@@ -13,6 +18,7 @@ pbreporter compare -b baseline-full.json -t target-full.json
   - [Scoped Thresholds](#scoped-thresholds)
 - [Example of usage](#example-of-usage)
 - [Output Metrics](#output-metrics)
+- [Measurement Noise](#measurement-noise)
 - [Failed Benchmarks](#failed-benchmarks)
 - [Unchecked Benchmarks and Rules](#unchecked-benchmarks-and-rules)
 - [Several Jobs or Runtimes](#several-jobs-or-runtimes)
@@ -149,6 +155,57 @@ The comparison report includes the following metrics for each benchmark:
 > Note: The console and Markdown tables round the GC collections to 4 decimal places, and show `<0.0001` for smaller values. The `json` format keeps the full value.
 
 > Note: In the `json` format, the `Status` of each metric is one of `"NEW"`, `"BETTER"`, `"EQUAL"`, `"WORSE"` or `"REMOVED"`, written in `SnakeCaseUpper`.
+
+
+
+## Measurement Noise
+
+`compare` uses the **Mann-Whitney U test** with a **significance level of 0.05** (two-sided, fixed) to tell a real change
+in time from measurement noise.
+
+
+
+### Why
+
+Running the same code twice gives different times. When `compare` looked only at the means, two runs of the **same code**
+could hit a threshold just because one had a few slow iterations, and the CI failed for no reason.
+
+This test was chosen because:
+
+- It doesn't assume that times are normally distributed, which benchmark times rarely are.
+- One very slow iteration has little weight.
+- It only needs what BenchmarkDotNet already writes in its reports.
+
+
+
+### How the tool uses it
+
+The test uses the time of every iteration of both runs, not only the means. It matters only when a
+`--threshold-mean` is exceeded:
+
+| Above the threshold and | Result |
+|-------------------------|--------|
+| p < 0.05 | **Threshold hit** |
+| p ≥ 0.05 | **No hit.** A warning: `Mean threshold not applied to '...': the difference is not significant (p = 0.841).` |
+| Too few iterations to test | **Threshold hit**, and a warning: `Noise of '...' wasn't checked: there are too few measurements.` |
+
+Within the threshold nothing happens and there is no warning.
+
+
+
+### What you need to know
+
+- **It is always on.** There is no option to turn it off. See [why](../breaking-changes.md#why-there-is-no-option-to-turn-it-off).
+- **Number of iterations:** 4 on each side are enough to test. With 3 on each side, as in `ShortRun`, no difference
+  can reach p < 0.05, so the threshold counts without the test.
+- **Exit codes:** an ignored difference doesn't count for `--fail-on-threshold-hit`. Both warnings count for
+  `--fail-on-warnings`.
+- **Reports:** the `json` format has the `PValue` of each `Mean` that could be tested.
+- **Not affected:** allocation thresholds, the GC columns and the `gate` command.
+- **One run only:** the values come from a single run, so the test filters the noise inside a run, not the differences
+  between machines. Run both sides on the same machine, as in the [CI guide](../github-actions-setup.md).
+
+> **Breaking change in 2.0.0:** versions 1.x compared only the means. See [Breaking Changes](../breaking-changes.md#noise-is-not-a-regression).
 
 
 

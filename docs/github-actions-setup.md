@@ -79,10 +79,11 @@ jobs:
 * The arguments after `--` need a benchmarks project that passes them to `BenchmarkSwitcher`:
   `BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);`
 * The benchmarks project must already exist in the target branch.
-* Shared runners are still noisy. Start with a loose mean threshold and tighten it after seeing how much your
+* A time threshold ignores differences that are [only noise](commands/compare.md#measurement-noise) inside a run.
+* Shared runners are still noisy between runs. Start with a loose mean threshold and tighten it after seeing how much your
   benchmarks vary between runs. Allocations are stable.
 * A benchmark that fails in the pull request fails the job. Add `-fw` to also fail on warnings, such as a removed
-  benchmark.
+  benchmark. It also fails on noisy results that are above the threshold but not significant.
 
 ### Alternative: cached baseline
 
@@ -248,7 +249,7 @@ jobs:
 
     - name: 'Run benchmarks compare'
       if: steps.cache.outputs.cache-matched-key != ''
-      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft -fw
+      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
 
     ...
 ```
@@ -318,7 +319,7 @@ jobs:
 
     - name: 'Run benchmarks compare'
       if: steps.cache.outputs.cache-matched-key != ''
-      run: dnx PowerUtils.BenchmarkDotnet.Reporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft -fw
+      run: dnx PowerUtils.BenchmarkDotnet.Reporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
 ```
 
 > No installation step is required. `dnx` fetches and runs the tool on demand.

@@ -346,6 +346,101 @@ public sealed class EvaluateThresholdsTests
         report.HitThresholds.Should().BeEmpty();
     }
 
+    private static ComparerReport _reportWithMean(decimal baseline, decimal target, double? pValue)
+    {
+        var report = _reportWith(baseline, target, 40, 80);
+        report.Comparisons[0].Mean = MetricComparison.CalculateExecutionTime(baseline, target, pValue);
+        return report;
+    }
+
+    [Theory]
+    [InlineData(0.05)]
+    [InlineData(0.8412698)]
+    public void When_The_Difference_Is_Not_Significant_Should_Warn_Instead_Of_Hitting(double pValue)
+    {
+        // Arrange
+        var report = _reportWithMean(100, 106, pValue);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _none);
+
+
+        // Assert
+        report.HitThresholds.Should().BeEmpty();
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().StartWith("Mean threshold not applied to 'N.T.Method': the difference is not significant (p = 0.");
+    }
+
+    [Theory]
+    [InlineData("5%")]
+    [InlineData("5ns")]
+    public void When_The_Difference_Is_Significant_Should_Hit_Without_Warning(string threshold)
+    {
+        // Arrange
+        var report = _reportWithMean(100, 106, 0.0499);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global(threshold), _none);
+
+
+        // Assert
+        report.HitThresholds.Should().ContainSingle();
+        report.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_The_Noise_Cant_Be_Checked_Should_Hit_And_Warn()
+    {
+        // Arrange
+        var report = _reportWithMean(100, 106, null);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _none);
+
+
+        // Assert
+        report.HitThresholds.Should().ContainSingle();
+        report.Warnings.Should().ContainSingle()
+            .Which.Should().Be("Noise of 'N.T.Method' wasn't checked: there are too few measurements.");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(0.9)]
+    public void When_The_Mean_Is_Within_The_Threshold_Should_Not_Warn_About_Noise(double? pValue)
+    {
+        // Arrange
+        var report = _reportWithMean(100, 104, pValue);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _none);
+
+
+        // Assert
+        report.HitThresholds.Should().BeEmpty();
+        report.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_The_Mean_Is_Noise_Should_Still_Check_The_Allocation()
+    {
+        // Arrange
+        var report = _reportWithMean(100, 106, 0.9);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _global("5%"));
+
+
+        // Assert
+        report.HitThresholds.Should().ContainSingle()
+            .Which.Should().StartWith("Allocation threshold hit");
+    }
+
     private static ComparerReport _reportWith(decimal? baselineMean, decimal? targetMean, decimal? baselineBytes, decimal? targetBytes)
     {
         var report = new ComparerReport();

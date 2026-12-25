@@ -210,6 +210,7 @@ src/
       CompareOptions.cs                        - Option parsing/validation and config+CLI threshold merging
       CompareServiceCollectionExtensions.cs    - Registers command services and dependencies
       CompareValidator.cs                      - Validates reports, host-environment differences, and scoped thresholds (via `Common/ThresholdResolver.cs`)
+      MannWhitneyTest.cs                       - Tells whether two runs differ more than their noise explains
       BenchmarkPairing.cs                      - Pairs each baseline benchmark with its target, job by job when there are several
     Gate/
       Exporters/

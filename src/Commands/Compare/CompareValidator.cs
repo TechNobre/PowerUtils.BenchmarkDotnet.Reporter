@@ -136,7 +136,7 @@ public sealed class CompareValidator : ICompareValidator
                     ? metric.DiffPercentage > best.Value.Value || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 })
                     : metric.Diff > best.Value.Value;
 
-                if(exceeded)
+                if(exceeded && _isAboveNoise(report, metric, comparison))
                 {
                     // The '*' pattern is the implicit catch-all (a bare, unscoped threshold value), so it's omitted from the message.
                     var ruleSuffix = best.Value.Pattern == NamespacesUtils.WILDCARD.ToString()
@@ -147,5 +147,33 @@ public sealed class CompareValidator : ICompareValidator
                 }
             }
         }
+    }
+
+
+    // Only the time is noisy: allocations are exact
+    private static bool _isAboveNoise(ComparerReport report, MetricComparison metric, Comparison comparison)
+    {
+        if(metric.Unit != MetricComparison.DEFAULT_UNIT_EXECUTION_TIME)
+        {
+            return true;
+        }
+
+        var name = BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job);
+
+        // Without enough measurements the threshold still counts, otherwise real regressions would pass
+        if(metric.PValue is null)
+        {
+            report.Warnings.Add($"Noise of '{name}' wasn't checked: there are too few measurements.");
+            return true;
+        }
+
+        if(metric.PValue < MannWhitneyTest.SIGNIFICANCE_LEVEL)
+        {
+            return true;
+        }
+
+        report.Warnings.Add(FormattableString.Invariant(
+            $"Mean threshold not applied to '{name}': the difference is not significant (p = {metric.PValue:0.###})."));
+        return false;
     }
 }
