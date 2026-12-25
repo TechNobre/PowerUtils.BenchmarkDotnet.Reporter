@@ -64,15 +64,15 @@ internal static class ComparisonTableBuilder
 
         if(gens.Gen0)
         {
-            row.Add(comparison.Gen0Collections?.Baseline?.ToString());
+            row.Add(comparison.Gen0Collections?.Baseline.BeautifyCollections());
         }
         if(gens.Gen1)
         {
-            row.Add(comparison.Gen1Collections?.Baseline?.ToString());
+            row.Add(comparison.Gen1Collections?.Baseline.BeautifyCollections());
         }
         if(gens.Gen2)
         {
-            row.Add(comparison.Gen2Collections?.Baseline?.ToString());
+            row.Add(comparison.Gen2Collections?.Baseline.BeautifyCollections());
         }
 
         row.Add(comparison.Allocated?.Baseline.BeautifyMemory());
@@ -102,15 +102,15 @@ internal static class ComparisonTableBuilder
 
         if(gens.Gen0)
         {
-            row.Add(_withDiff(comparison.Gen0Collections?.Target.ToString(), comparison.Gen0Collections));
+            row.Add(_withDiff(comparison.Gen0Collections?.Target.BeautifyCollections(), comparison.Gen0Collections));
         }
         if(gens.Gen1)
         {
-            row.Add(_withDiff(comparison.Gen1Collections?.Target.ToString(), comparison.Gen1Collections));
+            row.Add(_withDiff(comparison.Gen1Collections?.Target.BeautifyCollections(), comparison.Gen1Collections));
         }
         if(gens.Gen2)
         {
-            row.Add(_withDiff(comparison.Gen2Collections?.Target.ToString(), comparison.Gen2Collections));
+            row.Add(_withDiff(comparison.Gen2Collections?.Target.BeautifyCollections(), comparison.Gen2Collections));
         }
 
         row.Add(_withDiff(comparison.Allocated?.Target.BeautifyMemory(), comparison.Allocated));
