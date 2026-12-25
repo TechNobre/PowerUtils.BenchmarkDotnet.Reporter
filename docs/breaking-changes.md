@@ -15,6 +15,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 - [Ignored settings are reported](#ignored-settings-are-reported)
 - [Memory units are 1024 based](#memory-units-are-1024-based)
 - [More environment checks](#more-environment-checks)
+- [The JSON status is text](#the-json-status-is-text)
 
 
 
@@ -165,4 +166,26 @@ Warnings only change the exit code with `--fail-on-warnings`.
 
 1. **Different BenchmarkDotNet versions:** after upgrading it, create a new baseline.
 2. **Debugger attached:** run the benchmarks from the command line, not from the IDE debugger.
+
+
+
+## The JSON status is text
+
+In the `compare` JSON report, `Status` was a number. It is now a word in `SnakeCaseUpper`: upper case letters, with `_`
+between words.
+
+| 1.x | 2.0.0 |
+|-----|-------|
+| `0` | `"NEW"` |
+| `1` | `"WORSE"` |
+| `2` | `"EQUAL"` |
+| `3` | `"BETTER"` |
+| `4` | `"REMOVED"` |
+
+
+
+### How to proceed
+
+1. **Your scripts read the JSON report:** compare the text instead of the number, for example `.Mean.Status == "WORSE"` instead of `.Mean.Status == 1`.
+2. **You store old JSON reports and mix them with new ones:** convert the numbers with the table above.
 

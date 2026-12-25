@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Common.JsonUtilsTests;
@@ -87,5 +88,22 @@ public sealed class ToJsonTests
 
         // Assert
         result.Should().Be("null");
+    }
+
+    [Theory]
+    [InlineData(ComparisonStatus.New, "NEW")]
+    [InlineData(ComparisonStatus.Worse, "WORSE")]
+    [InlineData(ComparisonStatus.Equal, "EQUAL")]
+    [InlineData(ComparisonStatus.Better, "BETTER")]
+    [InlineData(ComparisonStatus.Removed, "REMOVED")]
+    public void When_Serializing_A_Status_Should_Write_Its_Name_In_Upper_Case(ComparisonStatus status, string expected)
+    {
+        // Act
+        var result = new { Status = status }.ToJson();
+
+
+        // Assert
+        using var document = JsonDocument.Parse(result);
+        document.RootElement.GetProperty("Status").GetString().Should().Be(expected);
     }
 }
