@@ -8,8 +8,7 @@ This guide explains how to configure `PowerUtils.BenchmarkDotnet.Reporter` in a 
 ## Overview
 
 - Runs benchmarks on pull requests
-- Compares current results with baseline reports
-- Caches baseline reports for future comparisons
+- Compares the pull request with the branch it targets
 - Publishes comparison reports as PR comments and job summaries
 - Uploads artifacts for historical analysis
 
@@ -17,13 +16,94 @@ This guide explains how to configure `PowerUtils.BenchmarkDotnet.Reporter` in a 
 
 ## Configurations
 
-### Minimal configuration
+### Recommended: compare on the same machine
+
+The job runs the benchmarks of the target branch and of the pull request, one after the other, and compares them.
+There is no stored baseline, so every pull request is compared, small regressions can't add up over several pushes,
+and both sides run on the same hardware. The job takes about twice as long.
+
+```yaml
+name: 'Benchmarks Check'
+
+on:
+  pull_request:
+    branches:
+      - main
+
+env:
+  PATH_BENCHMARKS_PROJECT: 'tests/Demo.Benchmarks/Demo.Benchmarks.csproj'
+  THRESHOLD_MEAN: 10%
+  THRESHOLD_ALLOCATION: 5%
+
+jobs:
+  benchmarks-check:
+    name: 'Benchmarks Check'
+    runs-on: 'ubuntu-latest'
+
+    steps:
+    - name: 'Checkout the target branch'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: 'baseline'
+
+    - name: 'Checkout the pull request'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        path: 'target'
+
+    - name: 'Setup .NET'
+      uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        dotnet-version: '10.x.x'
+
+    - name: 'Run benchmarks of the target branch'
+      working-directory: 'baseline'
+      run: dotnet run --project ${{ env.PATH_BENCHMARKS_PROJECT }} -c Release -- --filter '*' --exporters fulljson
+
+    - name: 'Run benchmarks of the pull request'
+      working-directory: 'target'
+      run: dotnet run --project ${{ env.PATH_BENCHMARKS_PROJECT }} -c Release -- --filter '*' --exporters fulljson
+
+    - name: 'Install PowerUtils.BenchmarkDotnet.Reporter'
+      run: dotnet tool install --global PowerUtils.BenchmarkDotnet.Reporter
+
+    - name: 'Run benchmarks compare'
+      run: pbreporter compare -b baseline/BenchmarkDotNet.Artifacts/results -t target/BenchmarkDotNet.Artifacts/results -f console -f markdown -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
+
+    - name: 'Publish benchmark report in Summary'
+      if: always()
+      run: cat BenchmarkReporter/benchmark-comparison-report.md >> $GITHUB_STEP_SUMMARY
+```
+
+* The arguments after `--` need a benchmarks project that passes them to `BenchmarkSwitcher`:
+  `BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);`
+* The benchmarks project must already exist in the target branch.
+* Shared runners are still noisy. Start with a loose mean threshold and tighten it after seeing how much your
+  benchmarks vary between runs. Allocations are stable.
+* A benchmark that fails in the pull request fails the job. Add `-fw` to also fail on warnings, such as a removed
+  benchmark.
+
+### Alternative: cached baseline
+
+This is faster, because only the pushed code runs. The baseline is the last run of `main`, kept in the cache, and
+it has limits:
+
+* The first run has no baseline, so nothing is compared.
+* The baseline can come from another machine, so timings differ more. Don't use `-fw` here, because a different
+  processor adds a warning.
+
+The sections from here to [Example workflows](#example-workflows) extend this configuration. The tool installation
+options and the report steps also work with the recommended one, without the `steps.cache` conditions.
 
 ```yaml
 name: 'Benchmarks Check'
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main    # Creates and updates the baseline
   pull_request:
     types: [opened, reopened, edited, synchronize]
     branches:
@@ -69,19 +149,21 @@ jobs:
       run: dotnet build -c Release --no-restore ${{ github.workspace }}/${{ env.PATH_BENCHMARKS_PROJECT }}
 
     - name: 'Run benchmarks'
-      run: dotnet run --project ${{ github.workspace }}/${{ env.PATH_BENCHMARKS_PROJECT }} -c Release
+      run: dotnet run --project ${{ github.workspace }}/${{ env.PATH_BENCHMARKS_PROJECT }} -c Release -- --filter '*' --exporters fulljson
 
     - name: 'Run benchmarks compare'
       if: steps.cache.outputs.cache-matched-key != ''
-      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft -fw
+      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
 
     - name: 'Move target reports to baseline'
+      if: github.ref == 'refs/heads/main' && !cancelled()
       run: |
         echo "Moving target reports to baseline reports"
         rm -rf ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }}
         mv ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }}
 
     - name: 'Save current benchmark reports for next run'
+      if: github.ref == 'refs/heads/main' && !cancelled()
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }}
@@ -118,18 +200,20 @@ jobs:
     ...
 
     - name: 'Move target reports to baseline'
+      if: github.ref == 'refs/heads/main' && !cancelled()
       run: |
         echo "Moving target reports to baseline reports"
         rm -rf ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }}
         mv ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }}
 
     - name: 'Save current benchmark reports for next run'
+      if: github.ref == 'refs/heads/main' && !cancelled()
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }}
         key: ${{ env.CACHE_KEY }}-${{ github.run_number }}
 ```
-> Move the target reports to baseline after the comparison step, ensuring that the next run has the latest baseline reports available for comparison. Note that in this example, the cache is always updated regardless of threshold violations. You can add additional conditions to the cache save step if you want to only update the cache when no thresholds are violated.
+> Only runs of `main` update the baseline. If a pull request saved it, each push would be compared with the previous one, and small regressions would add up without ever failing. `!cancelled()` also runs these steps when the comparison fails: `main` is the reference even then.
 
 ![Threshold Hits](../media/threshold-hits.png)
 
@@ -355,6 +439,8 @@ jobs:
 
 
 ## Example workflows
+
+These examples use the cached baseline.
 
 - Minimal configuration: [examples/minimal.yml](https://github.com/NelsonBN/demo-powerutils-benchmarkdotnet-reporter/blob/main/.github/workflows/benchmarks-check-minimal-example.yml)
 - Full example: [examples/full-example.yml](https://github.com/NelsonBN/demo-powerutils-benchmarkdotnet-reporter/blob/main/.github/workflows/benchmarks-check-full-example.yml)
