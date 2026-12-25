@@ -14,6 +14,7 @@ Runs that passed with 1.x can fail with 2.0.0.
 - [Every job is checked](#every-job-is-checked)
 - [Ignored settings are reported](#ignored-settings-are-reported)
 - [Memory units are 1024 based](#memory-units-are-1024-based)
+- [More environment checks](#more-environment-checks)
 
 
 
@@ -146,4 +147,22 @@ Budgets in `kb`, `mb` or `gb` are now looser (2.4%, 4.9% and 7.4%), so a run tha
 2. **You chose the budget by reading a report** (for example `10kb` for a benchmark shown as `9.8 KB`): keep it, it now means what you read.
 3. **You want the new units with the same strictness:** divide by 1.024 for `kb` (`10kb` becomes `9.765kb`), by 1.048576 for `mb`.
 4. **Check what changes:** search your pipelines, `pbreporter.yml` and `PBREPORTER_` variables for `kb`, `mb` and `gb`.
+
+
+
+## More environment checks
+
+| What changed | 1.x | 2.0.0 |
+|--------------|-----|-------|
+| Baseline and target with different BenchmarkDotNet versions (`compare`) | Silent | Warning |
+| Report executed with a debugger attached (`compare` and `gate`) | Silent | Warning |
+
+Warnings only change the exit code with `--fail-on-warnings`.
+
+
+
+### How to proceed
+
+1. **Different BenchmarkDotNet versions:** after upgrading it, create a new baseline.
+2. **Debugger attached:** run the benchmarks from the command line, not from the IDE debugger.
 

@@ -65,7 +65,7 @@ Compares two BenchmarkDotNet JSON reports between a baseline and a target, compu
 | `json` | `JsonExporter` | `benchmark-comparison-report.json` |
 | `hit-txt` | `HitTxtExporter` | `benchmark-comparison-hits.txt` (only when there are failures, warnings or threshold hits) |
 
-**Host-environment validation**: `src/Commands/Compare/CompareValidator.cs` compares the host environment of the baseline and target (OS, processor, core counts, etc.) and emits warnings when they differ, so diffs measured on mismatched hardware are flagged.
+**Host-environment validation**: `src/Commands/Compare/CompareValidator.cs` compares the host environment of the baseline and target (OS, processor, core counts, BenchmarkDotNet version, etc.) and emits warnings when they differ or a debugger was attached, so diffs measured on mismatched hardware are flagged.
 
 **Benchmark matching**: Reports are matched by `FullName` (namespace + type + method), exact case first and then case-insensitive (`Commands/Compare/BenchmarkPairing.cs`). With several jobs on either side, each job is matched by `DisplayInfo`. Unmatched baselines are `Removed`; unmatched targets are `New`. The loader keeps one result per `FullName` + `DisplayInfo` and rejects conflicting ones (`Common/BenchmarkJobs.cs` names the jobs).
 

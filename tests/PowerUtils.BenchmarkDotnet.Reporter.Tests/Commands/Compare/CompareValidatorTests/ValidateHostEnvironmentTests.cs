@@ -303,4 +303,32 @@ public sealed class ValidateHostEnvironmentTests
                 }
             }
         };
+
+    [Fact]
+    public void When_BenchmarkDotNet_Version_And_Debugger_Differ_Should_Warn()
+    {
+        // Arrange
+        var baseline = new BenchmarkReport
+        {
+            FullName = "Benchmark1",
+            Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE", BenchmarkDotNetVersion = "0.15.1", HasAttachedDebugger = true } }
+        };
+        var target = new BenchmarkReport
+        {
+            FullName = "Benchmark1",
+            Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE", BenchmarkDotNetVersion = "0.15.8", HasAttachedDebugger = true } }
+        };
+        var validator = new CompareValidator();
+
+
+        // Act
+        var result = validator.ValidateHostEnvironment(baseline, target);
+
+
+        // Assert
+        result.Should().Equal(
+            "[Benchmark1] BenchmarkDotNet Version is different: '0.15.1' != '0.15.8'",
+            "[Benchmark1] The baseline report was executed with a debugger attached",
+            "[Benchmark1] The target report was executed with a debugger attached");
+    }
 }

@@ -105,4 +105,22 @@ public sealed class ValidateHostEnvironmentTests
         // Assert
         messages.Should().HaveCount(2);
     }
+
+    [Fact]
+    public void When_A_Debugger_Was_Attached_Should_Warn()
+    {
+        // Arrange
+        var benchmarks = new List<BenchmarkReport>
+        {
+            new() { FullName = "Benchmark1", Header = new() { HostEnvironmentInfo = new() { Configuration = "RELEASE", HasAttachedDebugger = true } } }
+        };
+
+
+        // Act
+        var messages = _validator.ValidateHostEnvironment(benchmarks);
+
+
+        // Assert
+        messages.Should().Equal("[Benchmark1] The report was executed with a debugger attached");
+    }
 }
