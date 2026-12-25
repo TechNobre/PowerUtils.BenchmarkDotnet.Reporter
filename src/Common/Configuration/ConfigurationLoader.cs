@@ -14,7 +14,7 @@ public static class ConfigurationLoader
     private static readonly string[] _defaultConfigFileNames = ["pbreporter.yml", "pbreporter.yaml"];
 
     private static readonly IReadOnlySet<string> _compareKnownKeys =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "baseline", "target", "formats", "thresholds" };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "baseline", "target", "formats", "noiseFloorMean", "thresholds" };
 
     private static readonly IReadOnlySet<string> _gateKnownKeys =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "input", "formats", "thresholds" };
@@ -152,6 +152,10 @@ public static class ConfigurationLoader
         {
             configuration.Compare.Target = value;
         }
+        else if(segments.Length == 2 && segments[1].Equals("NOISE_FLOOR_MEAN", StringComparison.OrdinalIgnoreCase))
+        {
+            configuration.Compare.NoiseFloorMean = value;
+        }
         else if(segments.Length == 2 && segments[1].Equals("FORMATS", StringComparison.OrdinalIgnoreCase))
         {
             configuration.Compare.Formats = [value];
@@ -278,6 +282,7 @@ public static class ConfigurationLoader
         {
             Baseline = _getString(mapping, "baseline"),
             Target = _getString(mapping, "target"),
+            NoiseFloorMean = _getString(mapping, "noiseFloorMean"),
             Formats = _getStringList(mapping, "formats")
         };
 
@@ -443,6 +448,7 @@ public static class ConfigurationLoader
         {
             Baseline = higher?.Baseline ?? lower?.Baseline,
             Target = higher?.Target ?? lower?.Target,
+            NoiseFloorMean = higher?.NoiseFloorMean ?? lower?.NoiseFloorMean,
             Formats = higher?.Formats ?? lower?.Formats,
             ThresholdMean = higher?.ThresholdMean ?? lower?.ThresholdMean,
             ThresholdAllocation = higher?.ThresholdAllocation ?? lower?.ThresholdAllocation,

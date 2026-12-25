@@ -19,7 +19,8 @@ public sealed class CompareCommand(CompareHandler handler) : ICommandModule
             CompareOptions.AllocationThresholdOption,
             CompareOptions.FormatsOption,
             CompareOptions.OutputOption,
-            CompareOptions.FailOnWarningsOption
+            CompareOptions.FailOnWarningsOption,
+            CompareOptions.NoiseFloorMeanOption
         };
 
         compareCommand.SetAction(GlobalExceptionHandler.Wrap(parser =>

@@ -44,7 +44,8 @@ public sealed class CompareHandler(
         _validator.EvaluateThresholds(
             report,
             options.MeanThreshold,
-            options.AllocationThreshold);
+            options.AllocationThreshold,
+            options.NoiseFloorMean);
 
         foreach(var format in options.Formats)
         {
@@ -164,7 +165,9 @@ public sealed class CompareHandler(
                 targetBenchmark?.Statistics?.Mean,
                 MannWhitney.PValue(
                     baselineBenchmark?.Statistics?.OriginalValues,
-                    targetBenchmark?.Statistics?.OriginalValues)),
+                    targetBenchmark?.Statistics?.OriginalValues),
+                baselineBenchmark?.Statistics?.ConfidenceInterval?.Margin,
+                targetBenchmark?.Statistics?.ConfidenceInterval?.Margin),
 
             Gen0Collections = MetricComparison.CalculateGarbageCollectionOperations(
                 baselineBenchmark?.Memory?.Gen0Collections,

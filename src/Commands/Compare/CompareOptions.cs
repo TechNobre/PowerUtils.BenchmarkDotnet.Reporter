@@ -18,6 +18,12 @@ public sealed record CompareOptions
     public IReadOnlyList<string> Formats { get; init; } = [];
     public string Output { get; init; } = default!;
     public bool FailOnWarnings { get; init; }
+
+    /// <summary>In nanoseconds: a smaller difference between two means doesn't count. 0 turns it off.</summary>
+    public decimal NoiseFloorMean { get; init; } = DEFAULT_NOISE_FLOOR_MEAN;
+
+    // About one CPU cycle at 3.3 GHz, and the default of the ResultsComparer tool of dotnet/performance
+    public const decimal DEFAULT_NOISE_FLOOR_MEAN = 0.3m;
     public IReadOnlyList<string> ConfigurationWarnings { get; init; } = [];
 
 
@@ -114,6 +120,12 @@ public sealed record CompareOptions
             DefaultValueFactory = _ => false
         };
 
+    public static readonly Option<string> NoiseFloorMeanOption =
+        new("--noise-floor-mean", "-nfm")
+        {
+            Description = "A time difference smaller than this doesn't hit a mean threshold. Examples: 0.3ns, 1ns, 0 (turns it off). Can also be set via the PBREPORTER_COMPARE__NOISE_FLOOR_MEAN environment variable or the 'noiseFloorMean' key in the YAML config file. [default: 0.3ns]"
+        };
+
     // Precedence, lowest to highest: config-file/env-var layer (Compare configuration) < CLI arguments.
     public static CompareOptions Parse(ParseResult parser, CompareConfigurationSection? configuration = null)
         => new()
@@ -132,8 +144,33 @@ public sealed record CompareOptions
                     ? _validateConfigFormats(configFormats)
                     : [ExporterFormats.CONSOLE],
             Output = parser.GetValue(OutputOption)!,
-            FailOnWarnings = parser.GetValue(FailOnWarningsOption)
+            FailOnWarnings = parser.GetValue(FailOnWarningsOption),
+            NoiseFloorMean = _parseNoiseFloorMean(parser.GetValue(NoiseFloorMeanOption) ?? configuration?.NoiseFloorMean)
         };
+
+    private static decimal _parseNoiseFloorMean(string? value)
+    {
+        if(value is null)
+        {
+            return DEFAULT_NOISE_FLOOR_MEAN;
+        }
+
+        // Zero is the only value that needs no unit
+        if(NumericUnitParser.TryExtract(value, out var number, out var unit, allowZero: true))
+        {
+            if(number == 0 && unit.Length == 0)
+            {
+                return 0;
+            }
+
+            if(NumericUnitParser.TryConvertTimeToNanoseconds(number, unit, out var nanoseconds))
+            {
+                return nanoseconds;
+            }
+        }
+
+        throw new DomainException($"The value '{value}' is not a valid noise floor. Use a time, such as 0.3ns, or 0 to turn it off.");
+    }
 
     private static string _invalidFormatMessage(string value)
         => $"Invalid format '{value}'. Allowed values: {string.Join(", ", ExporterFormats.All)}";

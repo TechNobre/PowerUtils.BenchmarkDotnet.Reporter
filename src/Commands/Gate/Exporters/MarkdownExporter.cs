@@ -86,7 +86,8 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         var hasJobs = GateTableBuilder.HasJobs(report);
         var rightAlignedFrom = hasJobs ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
 
-        var columns = GateTableBuilder.BuildHeader(hasJobs)
+        var hasErrors = GateTableBuilder.HasErrors(report);
+        var columns = GateTableBuilder.BuildHeader(hasJobs, hasErrors)
             .Select((text, index) => new TableColumn
             {
                 HeaderCell = new TableCell { Text = text },
@@ -97,7 +98,7 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
             .ToList();
 
         var rows = report.Results
-            .Select(result => GateTableBuilder.BuildRow(result, hasJobs).ToTableRow())
+            .Select(result => GateTableBuilder.BuildRow(result, hasJobs, hasErrors).ToTableRow())
             .ToList();
 
         var table = new Table

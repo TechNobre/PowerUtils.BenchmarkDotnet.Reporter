@@ -1,0 +1,89 @@
+{
+  "Title": "Demo.Benchmarks.TinyBenchmarks-report-41",
+  "HostEnvironmentInfo": {
+    "BenchmarkDotNetCaption": "BenchmarkDotNet",
+    "BenchmarkDotNetVersion": "0.15.8",
+    "OsVersion": "Windows 11 (10.0.26300.10253)",
+    "ProcessorName": "AMD Ryzen 5 3600X",
+    "PhysicalProcessorCount": 1,
+    "PhysicalCoreCount": 6,
+    "LogicalCoreCount": 12,
+    "RuntimeVersion": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+    "Architecture": "X64",
+    "HasAttachedDebugger": false,
+    "HasRyuJit": true,
+    "Configuration": "RELEASE",
+    "DotNetCliVersion": "11.0.101",
+    "ChronometerFrequency": {
+      "Hertz": 10000000
+    },
+    "HardwareTimerKind": "Unknown"
+  },
+  "Benchmarks": [
+    {
+      "DisplayInfo": "TinyBenchmarks.Add: DefaultJob",
+      "Namespace": "Demo.Benchmarks",
+      "Type": "TinyBenchmarks",
+      "Method": "Add",
+      "MethodTitle": "Add",
+      "Parameters": "",
+      "FullName": "Demo.Benchmarks.TinyBenchmarks.Add",
+      "HardwareIntrinsics": "",
+      "Statistics": {
+        "OriginalValues": [
+          0.98,
+          0.99,
+          1.0,
+          1.01,
+          1.02
+        ],
+        "N": 5,
+        "Min": 0.98,
+        "LowerFence": 18.504925817251205,
+        "Q1": 19.77853924036026,
+        "Median": 1.0,
+        "Mean": 1.0,
+        "Q3": 20.627614855766296,
+        "UpperFence": 21.90122827887535,
+        "Max": 1.02,
+        "InterquartileRange": 0.8490756154060364,
+        "LowerOutliers": [],
+        "UpperOutliers": [],
+        "AllOutliers": [],
+        "StandardError": 0.2221122558204081,
+        "Variance": 0.4933385418563042,
+        "StandardDeviation": 0.01581138830084191,
+        "Skewness": -0.4220964774188426,
+        "Kurtosis": 1.6878543476707724,
+        "ConfidenceInterval": {
+          "N": 5,
+          "Mean": 1.0,
+          "StandardError": 0.2221122558204081,
+          "Level": 12,
+          "Margin": 0.02,
+          "Lower": 19.131897176810593,
+          "Upper": 21.255695734909683
+        },
+        "Percentiles": {
+          "P0": 19.001516699790955,
+          "P25": 19.77853924036026,
+          "P50": 20.337840914726257,
+          "P67": 20.556650042533875,
+          "P80": 20.69856882095337,
+          "P85": 20.802773982286453,
+          "P90": 20.90928077697754,
+          "P95": 21.02384328842163,
+          "P100": 21.138405799865723
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 224,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 33554432,
+        "BytesAllocatedPerOperation": 56
+      },
+      "Measurements": []
+    }
+  ]
+}

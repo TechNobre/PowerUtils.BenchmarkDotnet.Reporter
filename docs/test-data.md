@@ -262,6 +262,14 @@ Each test data folder typically contains the following files:
 | Noisy   | 62, 75, 180, 48, 135     | 70, 98, 160, 52, 150     | Warning, not significant     |
 | FewRuns | 19, 20, 21               | 23, 24, 25               | Threshold hit and warning    |
 
+### 📊 `report-41` and `report-42` - Noise Floor
+- **File**: `Demo.Benchmarks.TinyBenchmarks-report-full.json`
+- **Purpose**: Test the noise floor. Copies of `report-36` with the measured values, the statistics derived from them and the error edited by hand; other fields are the original ones
+
+| Method | `report-41` mean | `report-42` mean | Expected in `compare -tm 5%`                      |
+|--------|------------------|------------------|---------------------------------------------------|
+| Add    | 1.00 ns          | 1.10 ns          | Warning, 0.1 ns is below the floor; hit with `-nfm 0` |
+
 ### 📄 `config-mistakes.yml` - A Configuration With Mistakes
 - **File**: `config-mistakes.yml`
 - **Purpose**: A `gates:` section (instead of `gate:`) and `thresholds` written as a mapping (instead of a list). Both are ignored with a warning, see [Ignored Settings](configuration.md#ignored-settings)
