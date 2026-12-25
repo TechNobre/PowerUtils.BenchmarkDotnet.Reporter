@@ -39,6 +39,22 @@
 
 
 
+> [!IMPORTANT]
+> **Upgrading from 1.x to 2.x?** Treat it as practically a new tool: its behaviour was largely redefined. Read the [Breaking Changes](docs/breaking-changes.md) before you upgrade.
+>
+> - Time differences are tested against measurement noise (Mann-Whitney U)
+> - Noise floor for tiny time differences (`--noise-floor-mean`)
+> - `Error` column in `compare` and `gate`
+> - Every job and runtime is checked
+> - Failed benchmarks fail the run
+> - A threshold hit always fails `compare` (`-ft` was removed)
+> - Allocations growing from zero are caught
+> - Warnings for unchecked benchmarks, ignored settings and environment differences
+> - Memory units are 1024 based
+> - Status as text in the JSON report
+
+
+
 ## Prepare environment
 
 ### Install Tool
