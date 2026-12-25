@@ -3,8 +3,8 @@ using System.Linq;
 using System.Text;
 using MarkdownLog;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
-using PowerUtils.BenchmarkDotnet.Reporter.Common;
-using static PowerUtils.BenchmarkDotnet.Reporter.Common.IOUtils;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting;
+using static PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting.IOUtils;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Exporters;
 

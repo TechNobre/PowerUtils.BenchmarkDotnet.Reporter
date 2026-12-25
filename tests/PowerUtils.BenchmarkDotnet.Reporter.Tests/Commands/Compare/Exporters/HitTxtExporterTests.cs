@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Exporters;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
-using static PowerUtils.BenchmarkDotnet.Reporter.Common.IOUtils;
+using static PowerUtils.BenchmarkDotnet.Reporter.Common.Reporting.IOUtils;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Commands.Compare.Exporters;
 

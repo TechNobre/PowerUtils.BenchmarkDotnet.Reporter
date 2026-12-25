@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Exporters;
 using PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models;
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Benchmarks;
 using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Statistics;
 using static PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare.Models.ComparerReport;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Compare;
@@ -160,7 +161,7 @@ public sealed class CompareHandler(
             Mean = MetricComparison.CalculateExecutionTime(
                 baselineBenchmark?.Statistics?.Mean,
                 targetBenchmark?.Statistics?.Mean,
-                MannWhitneyTest.PValue(
+                MannWhitney.PValue(
                     baselineBenchmark?.Statistics?.OriginalValues,
                     targetBenchmark?.Statistics?.OriginalValues)),
 

@@ -7,7 +7,7 @@ description: 'Scaffold a new CLI command for this tool following its vertical-sl
 
 The CLI tool is structured into vertical slices: each command resides in a dedicated directory under [`src/Commands/`](../../../src/Commands) containing its command definition, options, handler, models, and dependency injection (DI) registration.
 
-Every command implements the [`ICommandModule`](../../../src/Common/ICommandModule.cs) interface. The CLI entry point in [`src/Program.cs`](../../../src/Program.cs) dynamically discovers all registered `ICommandModule` instances from the DI container, so adding a command requires only appending `.Add<Name>Command()` to the service collection chain.
+Every command implements the [`ICommandModule`](../../../src/Common/Cli/ICommandModule.cs) interface. The CLI entry point in [`src/Program.cs`](../../../src/Program.cs) dynamically discovers all registered `ICommandModule` instances from the DI container, so adding a command requires only appending `.Add<Name>Command()` to the service collection chain.
 
 For a concrete, end-to-end implementation, see [`src/Commands/Compare/`](../../../src/Commands/Compare/) or [`src/Commands/Gate/`](../../../src/Commands/Gate/) - two independently-implemented commands following the same anatomy, useful to diff against each other when in doubt about what's "the pattern" versus incidental to one command.
 
@@ -41,7 +41,7 @@ src/Commands/<Name>/
 3. **Define models**: If needed, create DTOs, result models, or value objects under `Models/`.
 4. **Implement validation and helpers**: Create `<Name>Validator.cs` and/or `<Name>Helpers.cs` if the command requires domain validation or I/O operations.
 5. **Implement the handler**: Create `<Name>Handler.cs` with the primary business logic returning an exit code from [`src/Common/Constants.cs`](../../../src/Common/Constants.cs).
-6. **Build the command**: Create `<Name>Command.cs` implementing [`ICommandModule`](../../../src/Common/ICommandModule.cs) and wrapping execution with `GlobalExceptionHandler.Wrap(...)`.
+6. **Build the command**: Create `<Name>Command.cs` implementing [`ICommandModule`](../../../src/Common/Cli/ICommandModule.cs) and wrapping execution with `GlobalExceptionHandler.Wrap(...)`.
 7. **Register dependencies**: Create `<Name>ServiceCollectionExtensions.cs` to register the command module, handler, and supporting services.
 8. **Wire into the application**: Append `.Add<Name>Command()` in [`src/Program.cs`](../../../src/Program.cs).
 9. **Add tests**: Create unit and integration tests under [`tests/PowerUtils.BenchmarkDotnet.Reporter.Tests/`](../../../tests/PowerUtils.BenchmarkDotnet.Reporter.Tests/) and [`tests/PowerUtils.BenchmarkDotnet.Reporter.IntegrationTests/`](../../../tests/PowerUtils.BenchmarkDotnet.Reporter.IntegrationTests/).

@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Benchmarks;
+
 namespace PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
 
 // What pbreporter adds to the models of BenchmarkDotNetReport.cs. None of it comes from the BenchmarkDotNet JSON.

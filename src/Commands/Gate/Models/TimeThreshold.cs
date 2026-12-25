@@ -1,4 +1,5 @@
 using PowerUtils.BenchmarkDotnet.Reporter.Common;
+using PowerUtils.BenchmarkDotnet.Reporter.Common.Thresholds;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Commands.Gate.Models;
 
