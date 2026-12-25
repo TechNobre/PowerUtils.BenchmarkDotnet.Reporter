@@ -60,29 +60,7 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         }
         else
         {
-            var hasJobs = GateTableBuilder.HasJobs(report);
-            var rightAlignedFrom = hasJobs ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
-
-            var columns = GateTableBuilder.BuildHeader(hasJobs)
-                .Select((text, index) => new TableColumn
-                {
-                    HeaderCell = new TableCell { Text = text },
-                    Alignment = index >= rightAlignedFrom
-                        ? TableColumnAlignment.Right
-                        : default
-                })
-                .ToList();
-
-            var rows = report.Results
-                .Select(result => GateTableBuilder.BuildRow(result, hasJobs).ToTableRow())
-                .ToList();
-
-            var table = new Table
-            {
-                Columns = columns,
-                Rows = rows
-            };
-            sb.Append(table.ToMarkdown());
+            sb.Append(_buildTable(report));
         }
 
 
@@ -101,5 +79,33 @@ public sealed class MarkdownExporter(FileWriter writer) : IExporter
         _writer(
             Path.Combine(outputDirectory, "benchmark-gate-report.md"),
             sb.ToString());
+    }
+
+    private static string _buildTable(GateReport report)
+    {
+        var hasJobs = GateTableBuilder.HasJobs(report);
+        var rightAlignedFrom = hasJobs ? RIGHT_ALIGNED_FROM_COLUMN + 1 : RIGHT_ALIGNED_FROM_COLUMN;
+
+        var columns = GateTableBuilder.BuildHeader(hasJobs)
+            .Select((text, index) => new TableColumn
+            {
+                HeaderCell = new TableCell { Text = text },
+                Alignment = index >= rightAlignedFrom
+                    ? TableColumnAlignment.Right
+                    : default
+            })
+            .ToList();
+
+        var rows = report.Results
+            .Select(result => GateTableBuilder.BuildRow(result, hasJobs).ToTableRow())
+            .ToList();
+
+        var table = new Table
+        {
+            Columns = columns,
+            Rows = rows
+        };
+
+        return table.ToMarkdown();
     }
 }
