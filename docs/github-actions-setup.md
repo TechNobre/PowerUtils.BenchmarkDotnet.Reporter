@@ -69,7 +69,7 @@ jobs:
       run: dotnet tool install --global PowerUtils.BenchmarkDotnet.Reporter
 
     - name: 'Run benchmarks compare'
-      run: pbreporter compare -b baseline/BenchmarkDotNet.Artifacts/results -t target/BenchmarkDotNet.Artifacts/results -f console -f markdown -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
+      run: pbreporter compare -b baseline/BenchmarkDotNet.Artifacts/results -t target/BenchmarkDotNet.Artifacts/results -f console -f markdown -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }}
 
     - name: 'Publish benchmark report in Summary'
       if: always()
@@ -79,6 +79,7 @@ jobs:
 * The arguments after `--` need a benchmarks project that passes them to `BenchmarkSwitcher`:
   `BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);`
 * The benchmarks project must already exist in the target branch.
+* A threshold hit fails the job. To only see the report, [handle the exit code `3`](exit-codes.md#not-failing-the-pipeline-on-a-threshold-hit).
 * A time threshold ignores differences that are [only noise](commands/compare.md#measurement-noise) inside a run.
 * Shared runners are still noisy between runs. Start with a loose mean threshold and tighten it after seeing how much your
   benchmarks vary between runs. Allocations are stable.
@@ -154,7 +155,7 @@ jobs:
 
     - name: 'Run benchmarks compare'
       if: steps.cache.outputs.cache-matched-key != ''
-      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
+      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }}
 
     - name: 'Move target reports to baseline'
       if: github.ref == 'refs/heads/main' && !cancelled()
@@ -249,7 +250,7 @@ jobs:
 
     - name: 'Run benchmarks compare'
       if: steps.cache.outputs.cache-matched-key != ''
-      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
+      run: pbreporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }}
 
     ...
 ```
@@ -319,7 +320,7 @@ jobs:
 
     - name: 'Run benchmarks compare'
       if: steps.cache.outputs.cache-matched-key != ''
-      run: dnx PowerUtils.BenchmarkDotnet.Reporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }} -ft
+      run: dnx PowerUtils.BenchmarkDotnet.Reporter compare -b ${{ github.workspace }}/${{ env.DIR_BASELINE_REPORTS }} -t ${{ github.workspace }}/${{ env.DIR_TARGET_REPORTS }} -f console -tm ${{ env.THRESHOLD_MEAN }} -ta ${{ env.THRESHOLD_ALLOCATION }}
 ```
 
 > No installation step is required. `dnx` fetches and runs the tool on demand.

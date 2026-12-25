@@ -17,7 +17,7 @@ public sealed class NoiseTests
     public async Task When_The_Difference_Is_Only_Noise_Should_Warn_Instead_Of_Hitting_The_Threshold()
     {
         // Arrange & Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", _baseline, "-t", _target, "-tm", "5%", "-ft");
+        var result = await ProcessRunner.RunAsync("compare", "-b", _baseline, "-t", _target, "-tm", "5%");
 
 
         // Assert
@@ -32,7 +32,7 @@ public sealed class NoiseTests
     public async Task When_The_Only_Checked_Benchmark_Is_Noisy_Should_Not_Exit_With_Threshold_Hit(bool failOnWarnings, int expected)
     {
         // Arrange
-        string[] args = ["compare", "-b", _baseline, "-t", _target, "-tm", "Demo.Benchmarks.NoisyBenchmarks.Noisy=5%", "-ft"];
+        string[] args = ["compare", "-b", _baseline, "-t", _target, "-tm", "Demo.Benchmarks.NoisyBenchmarks.Noisy=5%"];
 
 
         // Act
@@ -47,7 +47,7 @@ public sealed class NoiseTests
     public async Task When_There_Are_Too_Few_Measurements_Should_Hit_The_Threshold_And_Warn()
     {
         // Arrange & Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", _baseline, "-t", _target, "-tm", "5%", "-ft");
+        var result = await ProcessRunner.RunAsync("compare", "-b", _baseline, "-t", _target, "-tm", "5%");
 
 
         // Assert

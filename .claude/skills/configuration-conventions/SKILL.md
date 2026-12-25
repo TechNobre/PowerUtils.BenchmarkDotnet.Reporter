@@ -117,8 +117,7 @@ public static CompareOptions Parse(ParseResult parser, CompareConfigurationSecti
         ? _validateConfigFormats(configFormats)
         : [ExporterFormats.CONSOLE],
     Output = parser.GetValue(OutputOption)!,
-    FailOnWarnings = parser.GetValue(FailOnWarningsOption),
-    FailOnThresholdHit = parser.GetValue(FailOnThresholdHitOption)
+    FailOnWarnings = parser.GetValue(FailOnWarningsOption)
   };
 ```
 

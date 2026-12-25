@@ -23,4 +23,8 @@ foreach(var module in serviceProvider.GetServices<ICommandModule>())
 {
     rootCommand.Subcommands.Add(module.Build());
 }
-return await rootCommand.Parse(args).InvokeAsync();
+
+// Without this, an unknown "-ft" is read as "-f t" and the error talks about an invalid format
+var parserConfiguration = new ParserConfiguration { EnablePosixBundling = false };
+
+return await rootCommand.Parse(args, parserConfiguration).InvokeAsync();

@@ -47,7 +47,7 @@ export PBREPORTER_COMPARE__THRESHOLD_MEAN=5%
 export PBREPORTER_COMPARE__THRESHOLDS__0__PATTERN="DemoApi.Controllers.CreateController.*"
 export PBREPORTER_COMPARE__THRESHOLDS__0__THRESHOLD_MEAN=10ms
 
-pbreporter compare -b baseline-full.json -t target-full.json -ft
+pbreporter compare -b baseline-full.json -t target-full.json
 ```
 > Note: This is equivalent to running with `-tm 5% -tm "DemoApi.Controllers.CreateController.*=10ms"`. A `-tm`/`-ta` value passed on the command line for the same pattern still overrides the corresponding environment variable.
 
@@ -107,12 +107,12 @@ Every threshold, global or scoped, is an entry under `thresholds`:
 > **Note:** this is intentionally *not* a literal mirror of the CLI/env var shape, there's no top-level `thresholdMean:`/`thresholdAllocation:` scalar. Every threshold lives in the `thresholds:` list; whether it's global or scoped is determined only by the presence of `pattern`.
 
 ```bash
-pbreporter compare -ft
+pbreporter compare
 ```
 > Note: With the file above and no other options, `-b`/`-t` are read from the file (`baseline-full.json`/`target-full.json`), and every benchmark is checked against `5%`/`5kb`, except `DemoApi.*` methods (`10ms`) and `DemoApi.Controllers.CreateController.Create` specifically (`5kb` allocation, `10ms` mean inherited from the looser `DemoApi.*` rule).
 
 ```bash
-pbreporter compare -b baseline-full.json -t target-full.json --config ./ci/pbreporter.yml -ft
+pbreporter compare -b baseline-full.json -t target-full.json --config ./ci/pbreporter.yml
 ```
 > Note: Explicitly pointing `--config` at a missing file is an error (the tool exits non-zero); the default lookup (no `--config` given) simply skips the file layer when neither `pbreporter.yml` nor `pbreporter.yaml` exists.
 

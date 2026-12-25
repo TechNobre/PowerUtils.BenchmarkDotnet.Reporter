@@ -32,8 +32,7 @@ public sealed class CompareConfigFileTests
             "compare",
             "-b", baseline,
             "-t", target,
-            "--config", configPath,
-            "-ft"]);
+            "--config", configPath]);
 
 
         // Assert
@@ -85,8 +84,7 @@ public sealed class CompareConfigFileTests
         var result = await ProcessRunner.RunAsync([
             "compare",
             "-b", baseline,
-            "-t", target,
-            "-ft"],
+            "-t", target],
             workingDirectory: scratch.Path);
 
 
@@ -124,8 +122,7 @@ public sealed class CompareConfigFileTests
             "compare",
             "-b", baseline,
             "-t", target,
-            "--config", configPath,
-            "-ft"],
+            "--config", configPath],
             environmentVariables: environmentVariables);
 
 
@@ -164,8 +161,7 @@ public sealed class CompareConfigFileTests
             "-b", baseline,
             "-t", target,
             "--config", configPath,
-            "-ta", "5%",
-            "-ft"],
+            "-ta", "5%"],
             environmentVariables: environmentVariables);
 
 

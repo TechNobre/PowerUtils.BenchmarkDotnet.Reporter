@@ -17,6 +17,7 @@ Runs that passed with 1.x can fail with 2.0.0, and a few that failed can pass: s
 - [More environment checks](#more-environment-checks)
 - [The JSON status is text](#the-json-status-is-text)
 - [Noise is not a regression](#noise-is-not-a-regression)
+- [A threshold hit always fails `compare`](#a-threshold-hit-always-fails-compare)
 
 
 
@@ -26,7 +27,7 @@ A benchmark that failed to run is, for example, one that threw an exception.
 
 | What changed | 1.x | 2.0.0 |
 |--------------|-----|-------|
-| Failed benchmark in `gate`, or in the `compare` target | Passed, or the whole report was rejected (with `MemoryDiagnoser`) | Listed under `Failures`, exit code `1`, even without `--fail-on-threshold-hit` |
+| Failed benchmark in `gate`, or in the `compare` target | Passed, or the whole report was rejected (with `MemoryDiagnoser`) | Listed under `Failures`, exit code `1`, even without setting a threshold |
 | Failed benchmark only in the `compare` baseline | Passed, or the whole report was rejected (with `MemoryDiagnoser`) | Warning, exit code `2` with `--fail-on-warnings` |
 | Run with a failed benchmark and also warnings or threshold hits | Exit code `2` or `3` | Exit code `1` |
 | JSON output | No `Failures` field | New `Failures` field |
@@ -51,7 +52,7 @@ dotnet tool install --global PowerUtils.BenchmarkDotnet.Reporter --version 1.8.2
 
 | What changed (`compare`) | 1.x | 2.0.0 |
 |--------------------------|-----|-------|
-| Allocation grows from 0 B, with a percentage `-ta` | No hit | Hit (exit code `3` with `--fail-on-threshold-hit`) |
+| Allocation grows from 0 B, with a percentage `-ta` | No hit | Hit (exit code `3`) |
 | GC collections go from 0 to more than 0 | `New` | `Worse` |
 | GC collections go from more than 0 to 0 | `Removed` | `Better` |
 | JSON output of those GC metrics | The zero side is `null` | The zero side is `0`, and `Status` is different |
@@ -239,7 +240,8 @@ pbreporter compare -b baseline.json -t target.json -tm 5% -ft
 Mean threshold hit for 'Demo.Benchmarks.NoisyBenchmarks.Noisy'
 ```
 
-**2.0.0** (p = 0.841), exit code `0`, or `2` with `--fail-on-warnings`:
+**2.0.0**, without `-ft`, which [no longer exists](#a-threshold-hit-always-fails-compare) (p = 0.841), exit code `0`, or
+`2` with `--fail-on-warnings`:
 
 ```text
 Mean threshold not applied to 'Demo.Benchmarks.NoisyBenchmarks.Noisy': the difference is not significant (p = 0.841).
@@ -271,18 +273,14 @@ have the time of each iteration.
 
 
 
-### Exit codes with `--fail-on-threshold-hit`
+### Exit codes
 
-| Case | 1.x | 2.0.0 |
-|------|-----|-------|
+| Case | 1.x, with `--fail-on-threshold-hit` | 2.0.0 |
+|------|-------------------------------------|-------|
 | Above the threshold and significant | `3` | `3` |
 | Above the threshold, not significant | `3` | `0` |
-| Above the threshold, not significant, with `--fail-on-warnings` | `3` | `2` |
+| Above the threshold, not significant, with `--fail-on-warnings` | `3` or `2` | `2` |
 | Above the threshold, too few measurements | `3` | `3` |
-| Above the threshold, too few measurements, with `--fail-on-warnings` | `3` | `2` |
-
-Without `--fail-on-threshold-hit`, but with `--fail-on-warnings`, a benchmark above the threshold with too few
-measurements now exits with `2` instead of `0`.
 
 
 
@@ -307,4 +305,41 @@ An option to turn it off was considered and left out:
 - The cases the test can't handle are already covered: with too few measurements the threshold counts, with a warning.
 - Every option has to be supported in the command line, environment variables and configuration file.
 - It can be added later without breaking anything, if there is a real need. Removing it later would break.
+
+
+
+## A threshold hit always fails `compare`
+
+`compare` now behaves like `gate`. The `--fail-on-threshold-hit` (`-ft`) option was **removed**.
+
+
+
+### Before and after
+
+| Case in `compare` | 1.x | 2.0.0 |
+|-------------------|-----|-------|
+| Threshold hit, without `-ft` | `0`, the pipeline passes | `3` |
+| Threshold hit, with `-ft` | `3` | Error: the option doesn't exist (`1`) |
+| Threshold hit and warnings, with `--fail-on-warnings` | `2` | `3` |
+| Threshold hit and a failed benchmark | `1` | `1` |
+
+With 1.x, forgetting `-ft` let any regression pass, and a real regression could be reported as a warning.
+
+
+
+### How to proceed
+
+1. **You use `-ft` or `--fail-on-threshold-hit`:** remove it. Otherwise the command fails with
+   `Unrecognized command or argument '-ft'`.
+
+   To give this message, short options can no longer be joined: write `-f json`, not `-fjson`.
+2. **You set thresholds without `-ft`, only to see the report:** the pipeline now fails. If it must not fail, **handle the
+   exit code `3` in the pipeline**:
+
+```bash
+pbreporter compare -b baseline -t target -tm 5% || { code=$?; [ $code -eq 3 ] || exit $code; }
+```
+
+   See [Not failing the pipeline on a threshold hit](exit-codes.md#not-failing-the-pipeline-on-a-threshold-hit).
+3. **Your scripts read `2` as "there are warnings":** they now get `3` when a threshold was also hit.
 

@@ -46,7 +46,7 @@ public sealed class SeveralJobsTests
 
 
         // Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "50%", "-ft");
+        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "50%");
 
 
         // Assert
@@ -65,7 +65,7 @@ public sealed class SeveralJobsTests
 
 
         // Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "50%", "-ft");
+        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "50%");
 
 
         // Assert
@@ -175,7 +175,7 @@ public sealed class SeveralJobsTests
 
 
         // Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "10%", "-ta", "10%", "-ft", "-fw");
+        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-tm", "10%", "-ta", "10%", "-fw");
 
 
         // Assert

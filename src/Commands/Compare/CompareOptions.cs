@@ -19,7 +19,6 @@ public sealed record CompareOptions
     public string Output { get; init; } = default!;
     public bool FailOnWarnings { get; init; }
     public IReadOnlyList<string> ConfigurationWarnings { get; init; } = [];
-    public bool FailOnThresholdHit { get; init; }
 
 
     public static readonly Option<string> BaselineOption
@@ -115,14 +114,6 @@ public sealed record CompareOptions
             DefaultValueFactory = _ => false
         };
 
-    public static readonly Option<bool> FailOnThresholdHitOption =
-        new("--fail-on-threshold-hit", "-ft")
-        {
-            Description = "Exit with error code when any threshold is hit during comparison.",
-            Required = false,
-            DefaultValueFactory = _ => false
-        };
-
     // Precedence, lowest to highest: config-file/env-var layer (Compare configuration) < CLI arguments.
     public static CompareOptions Parse(ParseResult parser, CompareConfigurationSection? configuration = null)
         => new()
@@ -141,8 +132,7 @@ public sealed record CompareOptions
                     ? _validateConfigFormats(configFormats)
                     : [ExporterFormats.CONSOLE],
             Output = parser.GetValue(OutputOption)!,
-            FailOnWarnings = parser.GetValue(FailOnWarningsOption),
-            FailOnThresholdHit = parser.GetValue(FailOnThresholdHitOption)
+            FailOnWarnings = parser.GetValue(FailOnWarningsOption)
         };
 
     private static string _invalidFormatMessage(string value)

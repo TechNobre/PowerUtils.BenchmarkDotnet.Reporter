@@ -49,7 +49,6 @@ Compares two BenchmarkDotNet JSON reports between a baseline and a target, compu
 | `--format` | `-f` | No |
 | `--output` | `-o` | No |
 | `--fail-on-warnings` | `-fw` | No |
-| `--fail-on-threshold-hit` | `-ft` | No |
 | `--config` | `-c` | No |
 
 \* Not `Required` at the `System.CommandLine` level, but one of CLI/env var/config file must supply a value; missing baseline/target is surfaced as a `DomainException` at runtime if none does.
@@ -91,7 +90,7 @@ Checks a single BenchmarkDotNet JSON report (no baseline/target pair) against ab
 
 \* Not `Required` at the `System.CommandLine` level, but one of CLI/env var/config file must supply a value; missing input is surfaced as a `DomainException` at runtime if none does.
 
-Unlike `compare`, `gate` has **no** `--fail-on-threshold-hit` flag: checking thresholds is the command's entire purpose, so a hit always exits `THRESHOLD_HIT` (`3`). It also rejects a `%` threshold unit (parsed by its own `%`-less `Commands/Gate/Models/TimeThreshold`/`MemoryThreshold`, distinct from `compare`'s), since there's no baseline to compute a percentage against.
+As in `compare`, a threshold hit always exits `THRESHOLD_HIT` (`3`), before warnings. It also rejects a `%` threshold unit (parsed by its own `%`-less `Commands/Gate/Models/TimeThreshold`/`MemoryThreshold`, distinct from `compare`'s), since there's no baseline to compute a percentage against.
 
 **Exporters** are `gate`'s own keyed transient services (separate DI registrations from `compare`'s, since the two commands' report shapes differ), resolved by the same `--format` value:
 

@@ -136,14 +136,15 @@ public sealed class CompareHandler(
             return Constants.ExitCodes.ERROR;
         }
 
-        if(options.FailOnWarnings && report.Warnings.Count > 0)
+        // Who sets a threshold expects it to fail the run, and a warning must not hide it
+        if(report.HitThresholds.Count > 0)
         {
-            return Constants.ExitCodes.WARNING; // Exit with error code when warnings are present and failOnWarnings is enabled
+            return Constants.ExitCodes.THRESHOLD_HIT;
         }
 
-        if(options.FailOnThresholdHit && report.HitThresholds.Count > 0)
+        if(options.FailOnWarnings && report.Warnings.Count > 0)
         {
-            return Constants.ExitCodes.THRESHOLD_HIT; // Exit with error code when thresholds are hit and failOnThresholdHit is enabled
+            return Constants.ExitCodes.WARNING;
         }
 
         return Constants.ExitCodes.SUCCESS;
