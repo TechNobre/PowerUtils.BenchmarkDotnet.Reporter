@@ -4,7 +4,7 @@ using PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Tests.Common.Models;
 
-public sealed class EmptyStringAsNullDecimalConverterTests
+public sealed class JsonConverterEmptyStringAsNullDecimalTests
 {
     [Theory]
     [InlineData("\"\"", null)]
