@@ -345,4 +345,72 @@ public sealed class EvaluateThresholdsTests
         // Assert
         report.HitThresholds.Should().BeEmpty();
     }
+
+    private static ComparerReport _reportWith(decimal? baselineMean, decimal? targetMean, decimal? baselineBytes, decimal? targetBytes)
+    {
+        var report = new ComparerReport();
+        report.Add(new Comparison
+        {
+            Type = "Type",
+            Name = "Method",
+            FullName = "N.T.Method",
+            Mean = MetricComparison.CalculateExecutionTime(baselineMean, targetMean),
+            Allocated = MetricComparison.CalculateMemoryUsage(baselineBytes, targetBytes)
+        });
+        return report;
+    }
+
+    [Theory]
+    [InlineData("5%")]
+    [InlineData("1000000%")]
+    [InlineData("0%")]
+    [InlineData("0b")]
+    public void When_Allocation_Grows_From_Zero_Should_Register_A_Hit(string threshold)
+    {
+        // Arrange
+        var report = _reportWith(10, 10, 0, 40);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _none, _global(threshold));
+
+
+        // Assert
+        report.HitThresholds.Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(null, 40)] // New
+    [InlineData(40, null)] // Removed
+    public void When_Allocation_Didnt_Grow_Should_Not_Register_A_Hit(int? baselineBytes, int? targetBytes)
+    {
+        // Arrange
+        var report = _reportWith(10, 10, baselineBytes, targetBytes);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _none, _global("0%"));
+
+
+        // Assert
+        report.HitThresholds.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void When_Mean_Grows_From_Zero_Should_Not_Register_A_Percentage_Hit()
+    {
+        // Arrange
+        // BenchmarkDotNet can report a mean of 0 for a method it can't tell apart from the overhead,
+        // so anything above it is noise.
+        var report = _reportWith(0, 1, 40, 40);
+
+
+        // Act
+        _validator.EvaluateThresholds(report, _global("5%"), _none);
+
+
+        // Assert
+        report.HitThresholds.Should().BeEmpty();
+    }
 }

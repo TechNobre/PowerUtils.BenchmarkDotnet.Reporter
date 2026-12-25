@@ -72,13 +72,14 @@ public sealed class CompareValidator : ICompareValidator
 
     public void EvaluateThresholds(ComparerReport report, IReadOnlyList<KeyValuePair<string, string>> meanThresholds, IReadOnlyList<KeyValuePair<string, string>> allocationThresholds)
     {
-        _evaluate(report, meanThresholds, "Mean", c => c.Mean, value =>
+        _evaluate(report, meanThresholds, "Mean", c => c.Mean, growthFromZeroHits: false, value =>
         {
             var threshold = TimeThreshold.Parse(value);
             return (threshold.Value, threshold.IsPercentage);
         });
 
-        _evaluate(report, allocationThresholds, "Allocation", c => c.Allocated, value =>
+        // Unlike a mean of 0, which is measurement noise, 0 B is exact: losing it is always a regression
+        _evaluate(report, allocationThresholds, "Allocation", c => c.Allocated, growthFromZeroHits: true, value =>
         {
             var threshold = MemoryThreshold.Parse(value);
             return (threshold.Value, threshold.IsPercentage);
@@ -90,6 +91,7 @@ public sealed class CompareValidator : ICompareValidator
             IReadOnlyList<KeyValuePair<string, string>> rules,
             string label,
             Func<Comparison, MetricComparison?> metricSelector,
+            bool growthFromZeroHits,
             Func<string, (decimal Value, bool IsPercentage)> parse)
         {
             if(rules.Count == 0)
@@ -113,7 +115,8 @@ public sealed class CompareValidator : ICompareValidator
                 // If the threshold is a percentage, the validation is done against the percentage difference;
                 // otherwise it's validated against the absolute difference
                 var exceeded = best.Value.IsPercentage
-                    ? metric?.DiffPercentage > best.Value.Value
+                    // There is no percentage when the baseline is 0, and any growth is above every percentage
+                    ? metric?.DiffPercentage > best.Value.Value || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 })
                     : metric?.Diff > best.Value.Value;
 
                 if(exceeded)

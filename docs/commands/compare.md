@@ -88,6 +88,13 @@ pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -f hit-txt
 ```
 > Note: The `hit-txt` format generates when at least one threshold is hit, or a warning or failure is present.
 
+**Protecting a zero-allocation benchmark**
+```bash
+pbreporter compare -b baseline-full.json -t target-full.json \
+  -ta "DemoApi.Parsers.*=0b" -ft
+```
+> Note: Any growth is a hit. See [Zero Allocation](../threshold-units.md#zero-allocation).
+
 **With scoped thresholds**
 ```bash
 pbreporter compare -b baseline-full.json -t target-full.json \
@@ -130,6 +137,8 @@ The comparison report includes the following metrics for each benchmark:
 | **Gen1** | Gen1 collections per 1,000 operations (baseline/target; % change shown when available) |
 | **Gen2** | Gen2 collections per 1,000 operations (baseline/target; % change shown when available) |
 | **Allocated** | Bytes allocated per operation (baseline/target), scaled for display; % change shown when available |
+
+> Note: A change from 0 (allocation or GC collections) is shown without a percentage, because there is none. It still counts as worse.
 
 > Note: GC collection columns (Gen0, Gen1, Gen2) are only shown when at least one benchmark in the report has non-zero GC data. The `json` format always includes `Gen0Collections`, `Gen1Collections`, and `Gen2Collections` fields in each comparison object.
 

@@ -100,7 +100,8 @@ internal static class ComparisonTableBuilder
 
 
     private static string? _withDiff(string? value, MetricComparison? metric)
-        => metric?.Status is ComparisonStatus.Better or ComparisonStatus.Worse
+        // A change from 0 has no percentage to show
+        => metric?.Status is ComparisonStatus.Better or ComparisonStatus.Worse && metric.DiffPercentage is not null
             ? $"{value} ({metric.DiffPercentage.BeautifyPercentage()})"
             : value;
 }

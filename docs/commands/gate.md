@@ -75,6 +75,12 @@ pbreporter gate -i ./benchmark-reports -tm 500ms -ta 10kb
 pbreporter gate -i benchmark-report.json -tm 500ms -f json -f markdown -o ./out
 ```
 
+**Benchmarks that must not allocate**
+```bash
+pbreporter gate -i benchmark-report.json -ta "DemoApi.Parsers.*=0b"
+```
+> Note: See [Zero Allocation](../threshold-units.md#zero-allocation).
+
 **With scoped thresholds**
 ```bash
 pbreporter gate -i benchmark-report.json \

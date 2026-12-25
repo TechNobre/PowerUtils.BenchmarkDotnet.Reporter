@@ -8,6 +8,9 @@ public sealed class MemoryThresholdTests
     [Theory]
     [InlineData("1MB", 1_000_000, false)]
     [InlineData("15%", 15, true)]
+    [InlineData("0B", 0, false)]
+    [InlineData("0kb", 0, false)]
+    [InlineData("0%", 0, true)]
     [InlineData("5.5%", 5.5, true)]
     public void From_Text_To_MemoryThreshold(string value, decimal expectedValue, bool expectedIsPercentage)
     {
@@ -41,7 +44,6 @@ public sealed class MemoryThresholdTests
     [InlineData("   ")]
     [InlineData("B")]
     [InlineData("%")]
-    [InlineData("0B")]
     [InlineData("-1B")]
     [InlineData("1kg")]
     [InlineData("1tb")]
