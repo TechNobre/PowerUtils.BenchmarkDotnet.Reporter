@@ -7,7 +7,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
 /// <summary>
 /// BenchmarkDotNet writes "" for a statistic that it can't calculate, for example with less than three measurements.
 /// </summary>
-public sealed class EmptyStringAsNullDecimalConverter : JsonConverter<decimal?>
+public sealed class JsonConverterEmptyStringAsNullDecimal : JsonConverter<decimal?>
 {
     public override decimal? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         => reader.TokenType == JsonTokenType.String && reader.ValueTextEquals(string.Empty)

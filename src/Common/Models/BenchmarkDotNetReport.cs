@@ -7,16 +7,17 @@ using System.Text.Json.Serialization;
 
 namespace PowerUtils.BenchmarkDotnet.Reporter.Common.Models;
 
+// Mirrors the JSON report written by BenchmarkDotNet. Keep the structure intact, including the properties that
+// aren't used yet, and change it only to follow that JSON.
+// Anything pbreporter needs for itself goes in BenchmarkDotNetReport.Internal.cs.
+
 public sealed class JsonBenchmarkReports : BenchmarkHeader
 { // Generated with https://json2csharp.com/
     public List<BenchmarkReport>? Benchmarks { get; set; }
 }
 
-public class BenchmarkHeader
+public partial class BenchmarkHeader
 {
-    public string? FilePath { get; set; }
-    public string? FileName { get; set; }
-
     public string? Title { get; set; }
 
     public HostEnvironmentInfoRecord? HostEnvironmentInfo { get; set; }
@@ -48,14 +49,8 @@ public class BenchmarkHeader
     }
 }
 
-public sealed class BenchmarkReport
+public sealed partial class BenchmarkReport
 {
-    public BenchmarkHeader? Header { get; set; }
-
-    /// <summary>The job, only set when the same benchmark has results for several jobs.</summary>
-    [JsonIgnore]
-    public string? Job { get; set; }
-
     public string? DisplayInfo { get; set; }
     public string? Namespace { get; set; }
     public string? Type { get; set; }
@@ -90,9 +85,9 @@ public sealed class BenchmarkReport
         public decimal StandardError { get; set; }
         public decimal Variance { get; set; }
         public decimal StandardDeviation { get; set; }
-        [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+        [JsonConverter(typeof(JsonConverterEmptyStringAsNullDecimal))]
         public decimal? Skewness { get; set; }
-        [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+        [JsonConverter(typeof(JsonConverterEmptyStringAsNullDecimal))]
         public decimal? Kurtosis { get; set; }
         public ConfidenceIntervalRecord? ConfidenceInterval { get; set; }
         public PercentilesRecord? Percentiles { get; set; }
@@ -105,11 +100,11 @@ public sealed class BenchmarkReport
             public decimal Mean { get; set; }
             public decimal StandardError { get; set; }
             public int Level { get; set; }
-            [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+            [JsonConverter(typeof(JsonConverterEmptyStringAsNullDecimal))]
             public decimal? Margin { get; set; }
-            [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+            [JsonConverter(typeof(JsonConverterEmptyStringAsNullDecimal))]
             public decimal? Lower { get; set; }
-            [JsonConverter(typeof(EmptyStringAsNullDecimalConverter))]
+            [JsonConverter(typeof(JsonConverterEmptyStringAsNullDecimal))]
             public decimal? Upper { get; set; }
         }
 

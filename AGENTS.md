@@ -235,8 +235,9 @@ src/
       ConfigurationLoader.cs                   - Loads/merges config file + environment variables (see Configuration Conventions below)
       YamlDocumentParser.cs                    - Minimal block-style YAML subset parser (no external dependency)
     Models/
-      JsonBenchmarkReports.cs                  - Deserialized BenchmarkDotNet JSON schema root, shared by Compare and Gate
-      EmptyStringAsNullDecimalConverter.cs     - Reads the `""` that BenchmarkDotNet writes for a statistic it can't calculate
+      BenchmarkDotNetReport.cs                 - Mirrors the BenchmarkDotNet JSON report, shared by Compare and Gate
+      BenchmarkDotNetReport.Internal.cs        - What the tool adds to those models (file path, header, job), not in the JSON
+      JsonConverterEmptyStringAsNullDecimal.cs - Reads the `""` that BenchmarkDotNet writes for a statistic it can't calculate
     BenchmarkReportLoader.cs                   - Resolves a file/folder path to report(s) and deserializes them, shared by Compare and Gate
     BenchmarkFailures.cs                       - Detects a benchmark that failed to run (no statistics) and words its message
     BenchmarkJobs.cs                           - Names the jobs of a benchmark that has results for several
