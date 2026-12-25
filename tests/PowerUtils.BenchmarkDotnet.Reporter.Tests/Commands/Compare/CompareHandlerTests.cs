@@ -191,15 +191,14 @@ public sealed class CompareHandlerTests
     }
 
     [Fact]
-    public void When_No_Thresholds_Hit_And_FailOnThresholdHit_Is_True_Should_Return_Success_ExitCode()
+    public void When_No_Thresholds_Hit_Should_Return_Success_ExitCode()
     {
         // Arrange & Act
         var act = _handler.Execute(new()
         {
             Baseline = "baseline",
             Target = "target",
-            Formats = ["xpto"],
-            FailOnThresholdHit = true
+            Formats = ["xpto"]
         });
 
 
@@ -784,7 +783,7 @@ public sealed class CompareHandlerTests
     }
 
     [Fact]
-    public void When_Comparison_Generate_Threshold_Hit_And_FailOnThresholdHit_Is_False_Should_Return_Success_ExitCode()
+    public void When_Comparison_Generate_Threshold_Hit_Should_Return_ThresholdHit_ExitCode()
     {
         // Arrange
         _validator
@@ -797,8 +796,7 @@ public sealed class CompareHandlerTests
         {
             Baseline = "baseline",
             Target = "target",
-            Formats = ["xpto"],
-            FailOnThresholdHit = false
+            Formats = ["xpto"]
         });
 
 
@@ -806,7 +804,7 @@ public sealed class CompareHandlerTests
         _exporter
             .Received()
             .Generate(Arg.Is<ComparerReport>(i => i.HitThresholds.Count > 0), Arg.Any<string>());
-        act.Should().Be(Constants.ExitCodes.SUCCESS);
+        act.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
     }
 
     [Theory]
@@ -850,12 +848,16 @@ public sealed class CompareHandlerTests
     }
 
     [Fact]
-    public void When_Comparison_Generate_Threshold_Hit_And_FailOnThresholdHit_Is_True_Should_Return_ThresholdHit_ExitCode()
+    public void When_Has_Thresholds_And_Warnings_Should_Return_ThresholdHit_ExitCode()
     {
         // Arrange
         _validator
             .When(v => v.EvaluateThresholds(Arg.Any<ComparerReport>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>(), Arg.Any<IReadOnlyList<KeyValuePair<string, string>>>()))
-            .Do(ci => ci.ArgAt<ComparerReport>(0).HitThresholds.Add("Mean threshold hit for 'test hit'"));
+            .Do(ci =>
+            {
+                ci.ArgAt<ComparerReport>(0).HitThresholds.Add("hit");
+                ci.ArgAt<ComparerReport>(0).Warnings.Add("warning");
+            });
 
 
         // Act
@@ -864,16 +866,11 @@ public sealed class CompareHandlerTests
             Baseline = "baseline",
             Target = "target",
             Formats = ["xpto"],
-            FailOnThresholdHit = true
+            FailOnWarnings = true
         });
 
 
         // Assert
-        _exporter
-            .Received()
-            .Generate(
-                Arg.Is<ComparerReport>(i => i.HitThresholds.Count > 0),
-                Arg.Any<string>());
         act.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
     }
 
@@ -1007,8 +1004,7 @@ public sealed class CompareHandlerTests
             Baseline = "baseline",
             Target = "target",
             Formats = ["xpto"],
-            FailOnWarnings = true,
-            FailOnThresholdHit = true
+            FailOnWarnings = true
         });
 
 

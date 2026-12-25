@@ -19,7 +19,7 @@ public sealed class CompareScopedThresholdTests
         // Act
         var result = await ProcessRunner.RunAsync(
             "compare", "-b", baseline, "-t", target,
-            "-ta", "Demo.Benchmarks.StringProcessorBenchmarks.*=5%", "-ft");
+            "-ta", "Demo.Benchmarks.StringProcessorBenchmarks.*=5%");
 
 
         // Assert
@@ -41,7 +41,7 @@ public sealed class CompareScopedThresholdTests
         // Act
         var result = await ProcessRunner.RunAsync(
             "compare", "-b", baseline, "-t", target,
-            "-ta", "5%", "-ta", "Demo.Benchmarks.ArrayProcessorBenchmarks.*=50%", "-ft");
+            "-ta", "5%", "-ta", "Demo.Benchmarks.ArrayProcessorBenchmarks.*=50%");
 
 
         // Assert
@@ -62,7 +62,7 @@ public sealed class CompareScopedThresholdTests
         // Act
         var result = await ProcessRunner.RunAsync(
             "compare", "-b", baseline, "-t", target,
-            "-ta", "50%", "-ta", "Demo.Benchmarks.ArrayProcessorBenchmarks.*=1%", "-ft");
+            "-ta", "50%", "-ta", "Demo.Benchmarks.ArrayProcessorBenchmarks.*=1%");
 
         // Assert
         result.ExitCode.Should().Be(Constants.ExitCodes.SUCCESS);

@@ -72,7 +72,7 @@ public sealed class CompareFormatsTests
 
 
         // Assert
-        result.ExitCode.Should().Be(Constants.ExitCodes.SUCCESS);
+        result.ExitCode.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
 
         var hitsPath = output.CombinePath("benchmark-comparison-hits.txt");
         File.Exists(hitsPath).Should().BeTrue();

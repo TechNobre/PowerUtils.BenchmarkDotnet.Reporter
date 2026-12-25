@@ -9,7 +9,7 @@
       "program": "${workspaceFolder}/src/bin/Debug/net10.0/PBReporter.dll",
       "args": [
         //"gate", "-i", "../tests/test-data/report-36", "-tm", "18ns"
-        "compare", "-b", "../tests/test-data/report-36", "-t", "../tests/test-data/report-37", "-tm", "10%", "-ta", "10%", "-ft"
+        "compare", "-b", "../tests/test-data/report-36", "-t", "../tests/test-data/report-37", "-tm", "10%", "-ta", "10%"
 
         //"compare",
         //"compare", "-c", "../tests/test-data/config.yml"

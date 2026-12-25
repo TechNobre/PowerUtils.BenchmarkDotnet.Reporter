@@ -7,7 +7,7 @@ namespace PowerUtils.BenchmarkDotnet.Reporter.IntegrationTests.Commands.Compare;
 public sealed class CompareThresholdTests
 {
     [Fact]
-    public async Task When_Mean_Threshold_Is_Hit_And_FailOnThresholdHit_Is_Set_Should_Exit_With_ThresholdHit_Code()
+    public async Task When_Mean_Threshold_Is_Hit_Should_Exit_With_ThresholdHit_Code()
     {
         // Arrange
         var baseline = TestDataPath.Resolve("report-01/Benchmark-report-full.json");
@@ -16,7 +16,7 @@ public sealed class CompareThresholdTests
 
         // Act
         var result = await ProcessRunner.RunAsync(
-            "compare", "-b", baseline, "-t", target, "-tm", "5%", "-ft");
+            "compare", "-b", baseline, "-t", target, "-tm", "5%");
 
 
         // Assert
@@ -27,7 +27,7 @@ public sealed class CompareThresholdTests
     }
 
     [Fact]
-    public async Task When_Mean_Threshold_Is_Hit_But_FailOnThresholdHit_Is_Not_Set_Should_Exit_With_Success()
+    public async Task When_The_Removed_FailOnThresholdHit_Option_Is_Used_Should_Exit_With_Error()
     {
         // Arrange
         var baseline = TestDataPath.Resolve("report-01/Benchmark-report-full.json");
@@ -35,15 +35,15 @@ public sealed class CompareThresholdTests
 
         // Act
         var result = await ProcessRunner.RunAsync(
-            "compare", "-b", baseline, "-t", target, "-tm", "5%");
+            "compare", "-b", baseline, "-t", target, "-tm", "5%", "-ft");
 
         // Assert
-        result.ExitCode.Should().Be(Constants.ExitCodes.SUCCESS);
-        result.StandardOutput.Should().Contain("THRESHOLD VIOLATIONS");
+        result.ExitCode.Should().Be(Constants.ExitCodes.ERROR);
+        (result.StandardOutput + result.StandardError).Should().Contain("Unrecognized command or argument '-ft'");
     }
 
     [Fact]
-    public async Task When_Allocation_Threshold_Is_Hit_And_FailOnThresholdHit_Is_Set_Should_Exit_With_ThresholdHit_Code()
+    public async Task When_Allocation_Threshold_Is_Hit_Should_Exit_With_ThresholdHit_Code()
     {
         // Arrange
         var baseline = TestDataPath.Resolve("report-01/Benchmark-report-full.json");
@@ -52,7 +52,7 @@ public sealed class CompareThresholdTests
 
         // Act
         var result = await ProcessRunner.RunAsync(
-            "compare", "-b", baseline, "-t", target, "-ta", "1kb", "-ft");
+            "compare", "-b", baseline, "-t", target, "-ta", "1kb");
 
 
         // Assert
@@ -69,7 +69,7 @@ public sealed class CompareThresholdTests
 
         // Act
         var result = await ProcessRunner.RunAsync(
-            "compare", "-b", baseline, "-t", target, "-tm", "10%", "-ta", "1kb", "-ft");
+            "compare", "-b", baseline, "-t", target, "-tm", "10%", "-ta", "1kb");
 
 
         // Assert
@@ -88,7 +88,7 @@ public sealed class CompareThresholdTests
 
 
         // Act
-        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-ta", $"Demo.Benchmarks.ParserBenchmarks.Parse={threshold}", "-ft");
+        var result = await ProcessRunner.RunAsync("compare", "-b", baseline, "-t", target, "-ta", $"Demo.Benchmarks.ParserBenchmarks.Parse={threshold}");
 
 
         // Assert

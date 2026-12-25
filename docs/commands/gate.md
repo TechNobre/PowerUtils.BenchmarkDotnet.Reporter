@@ -175,6 +175,5 @@ pbreporter gate -i benchmark-report.json -fw
 ```bash
 pbreporter gate -i benchmark-report.json -tm 500ms -ta 10kb
 ```
-> Note: Unlike `compare`'s `--fail-on-threshold-hit`, `gate` has no opt-in/opt-out flag for this - checking thresholds is the command's entire purpose, so exceeding one always exits with code 3.
 
 See [Exit Codes](../exit-codes.md#exit-codes) for all command exit codes.

@@ -35,7 +35,6 @@ pbreporter compare -b baseline-full.json -t target-full.json
 * (`-f`, `--format`) `<console|hit-txt|json|markdown>`: Output format for the report. Repeatable. Can also be set via the `PBREPORTER_COMPARE__FORMATS` environment variable (single value) or the `formats` key in the YAML config file (scalar or list: `formats: [json, markdown]` or block-style `- json`). **[default: console]**
 * (`-o`, `--output`) `<output>`: Output directory to export the diff report. **[default: ./BenchmarkReporter]**
 * (`-fw`, `--fail-on-warnings`): Exit with error code when any warnings are generated during comparison (e.g., a different machine or BenchmarkDotNet version, or a debugger attached). **[default: disabled]**
-* (`-ft`, `--fail-on-threshold-hit`): Exit with error code when any threshold is hit during comparison. **[default: disabled]**
 * (`-c`, `--config`): Path to a YAML configuration file. Works on any command (not `compare`-specific). Defaults to `pbreporter.yml` or `pbreporter.yaml` in the current directory when present. See [Configuration](../configuration.md).
 * (`-?`, `-h`, `--help`): Show help and usage information
 
@@ -101,14 +100,14 @@ pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -f hit-txt
 **Protecting a zero-allocation benchmark**
 ```bash
 pbreporter compare -b baseline-full.json -t target-full.json \
-  -ta "DemoApi.Parsers.*=0b" -ft
+  -ta "DemoApi.Parsers.*=0b"
 ```
 > Note: Any growth is a hit. See [Zero Allocation](../threshold-units.md#zero-allocation).
 
 **With scoped thresholds**
 ```bash
 pbreporter compare -b baseline-full.json -t target-full.json \
-  -tm 5% -tm "DemoApi.Controllers.CreateController.*=1ms" -ft
+  -tm 5% -tm "DemoApi.Controllers.CreateController.*=1ms"
 ```
 > Note: See [Scoped Thresholds](#scoped-thresholds) for the `pattern=value` syntax and how the most specific matching rule is chosen.
 
@@ -131,7 +130,7 @@ pbreporter compare -b baseline-full.json -t target-full.json -f json -f markdown
 
 **With no CLI paths, using a config file**. See [Configuration](../configuration.md) for the full example.
 ```bash
-pbreporter compare -ft
+pbreporter compare
 ```
 
 
@@ -198,8 +197,7 @@ Within the threshold nothing happens and there is no warning.
 - **It is always on.** There is no option to turn it off. See [why](../breaking-changes.md#why-there-is-no-option-to-turn-it-off).
 - **Number of iterations:** 4 on each side are enough to test. With 3 on each side, as in `ShortRun`, no difference
   can reach p < 0.05, so the threshold counts without the test.
-- **Exit codes:** an ignored difference doesn't count for `--fail-on-threshold-hit`. Both warnings count for
-  `--fail-on-warnings`.
+- **Exit codes:** an ignored difference doesn't fail the run. Both warnings count for `--fail-on-warnings`.
 - **Reports:** the `json` format has the `PValue` of each `Mean` that could be tested.
 - **Not affected:** allocation thresholds, the GC columns and the `gate` command.
 - **One run only:** the values come from a single run, so the test filters the noise inside a run, not the differences
@@ -215,7 +213,7 @@ BenchmarkDotNet writes no statistics for a benchmark it couldn't measure, for ex
 
 | Where it failed | Result |
 |-----------------|--------|
-| Target (with or without a healthy baseline) | Failure, exit code `1`, even without `--fail-on-threshold-hit`. No comparison row |
+| Target (with or without a healthy baseline) | Failure, exit code `1`, even without a threshold. No comparison row |
 | Baseline only | Warning (exit code `2` with `--fail-on-warnings`). The target is shown as `[NEW]` |
 | Baseline only, and removed from the target | Warning |
 
@@ -257,14 +255,14 @@ pbreporter compare -b baseline-full.json -t target-full.json -fw
 
 **Fail on threshold hits**
 ```bash
-pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -ta 10% -ft
+pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -ta 10%
 ```
 > Note: Exits with code 3 if any performance thresholds are exceeded during comparison.
 
 **Both error handling options**
 ```bash
-pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -fw -ft
+pbreporter compare -b baseline-full.json -t target-full.json -tm 5% -fw
 ```
-> Note: If both conditions are met, warnings take priority and the tool exits with code 2.
+> Note: If both conditions are met, the threshold hit takes priority and the tool exits with code 3.
 
 See [Exit Codes](../exit-codes.md#exit-codes) for all command exit codes.

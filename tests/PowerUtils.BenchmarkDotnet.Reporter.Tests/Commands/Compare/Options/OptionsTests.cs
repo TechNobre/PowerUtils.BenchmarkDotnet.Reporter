@@ -95,20 +95,9 @@ public sealed class OptionsTests
     }
 
     [Fact]
-    public void CompareCommand_ShouldHave_FailOnThresholdHitOption()
-    {
-        // Arrange & Act
-        var option = _command.Options.Single(o => o.Name == "--fail-on-threshold-hit");
-
-
-        // Assert
-        option.ValueType.Should().Be<bool>();
-        option.Aliases.Count.Should().Be(1);
-        option.Aliases.Should().Contain("-ft");
-        option.Required.Should().BeFalse();
-        option.Description.Should().Be("Exit with error code when any threshold is hit during comparison.");
-        Convert.ToBoolean(option.GetDefaultValue()).Should().Be(false);
-    }
+    public void CompareCommand_ShouldNotHave_FailOnThresholdHitOption() =>
+        // Arrange & Act & Assert
+        _command.Options.Should().NotContain(o => o.Name == "--fail-on-threshold-hit");
 
     [Fact]
     public void CompareCommand_ShouldHave_FailOnWarningsOption()
