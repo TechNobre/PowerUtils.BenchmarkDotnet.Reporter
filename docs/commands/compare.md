@@ -146,6 +146,8 @@ The comparison report includes the following metrics for each benchmark:
 
 > Note: GC collection columns (Gen0, Gen1, Gen2) are only shown when at least one benchmark in the report has non-zero GC data. The `json` format always includes `Gen0Collections`, `Gen1Collections`, and `Gen2Collections` fields in each comparison object.
 
+> Note: The console and Markdown tables round the GC collections to 4 decimal places, and show `<0.0001` for smaller values. The `json` format keeps the full value.
+
 > Note: In the `json` format, the `Status` of each metric is one of `"NEW"`, `"BETTER"`, `"EQUAL"`, `"WORSE"` or `"REMOVED"`, written in `SnakeCaseUpper`.
 
 

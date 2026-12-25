@@ -47,6 +47,21 @@ public static class BeautifyExtensions
         => $"{_trimTrailingZeros(percentage, "N2")}%";
 
 
+    public static string BeautifyCollections(this decimal? collections)
+    {
+        if(collections is null)
+        {
+            return "";
+        }
+
+        // "0" would say that there were no collections
+        var rounded = Math.Round(collections.Value, 4);
+        return rounded == 0 && collections.Value != 0
+            ? "<0.0001"
+            : rounded.ToString("0.####");
+    }
+
+
     // Steps the value up through `units` (in order) by dividing by `divisor` while it stays above it
     private static (decimal Value, string Unit) _scale(decimal value, decimal divisor, string[] units)
     {

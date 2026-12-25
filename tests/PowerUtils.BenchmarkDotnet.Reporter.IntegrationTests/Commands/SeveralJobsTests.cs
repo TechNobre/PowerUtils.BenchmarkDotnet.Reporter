@@ -179,6 +179,7 @@ public sealed class SeveralJobsTests
 
 
         // Assert
+        result.StandardOutput.Should().Contain("0.0067").And.NotContain("0.00667572021484375");
         result.ExitCode.Should().Be(Constants.ExitCodes.THRESHOLD_HIT);
         result.StandardOutput.Should().Contain("Allocation threshold hit for 'Demo.Benchmarks.JoinBenchmarks.Join [Short]'");
         result.StandardOutput.Should().Contain("Allocation threshold hit for 'Demo.Benchmarks.JoinBenchmarks.Join [Long]'");
