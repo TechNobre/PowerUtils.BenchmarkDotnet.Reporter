@@ -93,52 +93,52 @@ public sealed class CompareValidator : ICompareValidator
             var threshold = MemoryThreshold.Parse(value);
             return (threshold.Value, threshold.IsPercentage);
         });
+    }
 
 
-        static void _evaluate(
-            ComparerReport report,
-            IReadOnlyList<KeyValuePair<string, string>> rules,
-            string label,
-            Func<Comparison, MetricComparison?> metricSelector,
-            bool growthFromZeroHits,
-            decimal noiseFloorMean,
-            Func<string, (decimal Value, bool IsPercentage)> parse)
+    private static void _evaluate(
+        ComparerReport report,
+        IReadOnlyList<KeyValuePair<string, string>> rules,
+        string label,
+        Func<Comparison, MetricComparison?> metricSelector,
+        bool growthFromZeroHits,
+        decimal noiseFloorMean,
+        Func<string, (decimal Value, bool IsPercentage)> parse)
+    {
+        if(rules.Count == 0)
         {
-            if(rules.Count == 0)
+            return;
+        }
+
+        var resolved = ThresholdResolver.Resolve(rules, parse);
+        report.Warnings.AddRange(ThresholdResolver.FindUnmatchedRules(resolved, report.Comparisons.Select(c => c.FullName).ToList(), label));
+
+        foreach(var comparison in report.Comparisons)
+        {
+            var best = ThresholdResolver.FindMatch(resolved, comparison.FullName);
+
+            if(best is null)
             {
-                return;
+                continue;
             }
 
-            var resolved = ThresholdResolver.Resolve(rules, parse);
-            report.Warnings.AddRange(ThresholdResolver.FindUnmatchedRules(resolved, report.Comparisons.Select(c => c.FullName).ToList(), label));
-
-            foreach(var comparison in report.Comparisons)
+            // A new benchmark has nothing to be compared with, and a removed one is already warned about
+            if(comparison.Mean?.Status is ComparisonStatus.New or ComparisonStatus.Removed)
             {
-                var best = ThresholdResolver.FindMatch(resolved, comparison.FullName);
+                continue;
+            }
 
-                if(best is null)
-                {
-                    continue;
-                }
+            var metric = metricSelector(comparison);
 
-                // A new benchmark has nothing to be compared with, and a removed one is already warned about
-                if(comparison.Mean?.Status is ComparisonStatus.New or ComparisonStatus.Removed)
-                {
-                    continue;
-                }
+            if(metric?.Diff is null)
+            {
+                report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job)));
+                continue;
+            }
 
-                var metric = metricSelector(comparison);
-
-                if(metric?.Diff is null)
-                {
-                    report.Warnings.Add(ThresholdResolver.NotCheckedMessage(label, BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job)));
-                    continue;
-                }
-
-                if(_isExceeded(metric, best.Value, growthFromZeroHits) && _isAboveNoise(report, metric, comparison, noiseFloorMean))
-                {
-                    report.HitThresholds.Add(_hitMessage(label, comparison, best.Value.Pattern));
-                }
+            if(_isExceeded(metric, best.Value, growthFromZeroHits) && _isAboveNoise(report, metric, comparison, noiseFloorMean))
+            {
+                report.HitThresholds.Add(_hitMessage(label, comparison, best.Value.Pattern));
             }
         }
     }
