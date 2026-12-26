@@ -87,12 +87,12 @@ jobs:
       run: dotnet tool restore
 
     - name: "Create cache directory"
-      run: mkdir -p ~/sonar/cache
+      run: mkdir -p ~/.sonar/cache
 
     - name: "Cache SonarCloud packages"
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
-        path: ~/sonar/cache
+        path: ~/.sonar/cache
         key: ${{ runner.os }}-sonar-${{ hashFiles('**/*.csproj') }}
         restore-keys: |
           ${{ runner.os }}-sonar-
