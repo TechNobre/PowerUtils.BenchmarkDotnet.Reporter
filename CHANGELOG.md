@@ -1,3 +1,57 @@
+# [2.0.0](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/compare/v1.8.2...v2.0.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* always fail compare when a threshold is hit ([a18c651](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/a18c65165e201539ed6aeed543c3462f03d2c6b3))
+* check every job of a benchmark ([6eff664](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/6eff664521486b5a1b642c94df126d6d1cc8df4f))
+* fail the run when a benchmark has no results ([b2adab0](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/b2adab03b9690015ab65f0a7484811292f69e60a))
+* ignore time differences that are only noise ([0f66de7](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/0f66de71290a3a918ad89475f1c869b94a5269c3))
+* load reports with counters larger than int ([91512ac](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/91512aca1e028337ad76f7cfb4caf27f82b87955))
+* report runs that checked nothing ([7b371c1](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/7b371c1b0ddda4f9a2093228e5b8299a91580c4a))
+* round the gc collections in the comparison table ([6d4c294](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/6d4c29466dd05a749dcb5f150509886648df8a45))
+* treat growth from zero as a regression ([25db55e](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/25db55e118d9f15713f784acd10ca4155a79e47e))
+* use 1024 based memory units in thresholds ([e06c0ae](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/e06c0ae6e65335afdf8327b978386419d4aa0af9))
+* warn about ignored configuration settings ([c06c9e2](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/c06c9e2f03c6ed33e4abdafe3f00b839e027ef9a))
+* warn about more environment differences ([0e0f6b4](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/0e0f6b4e884a3f108b01449d4cf9a5ca5a68d7a5))
+* write the json status as text ([aa1f971](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/aa1f971b710cbed15c067f7ba8cc60df80f88378))
+
+
+### Features
+
+* add a noise floor for the mean and show the error ([bdd72df](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/commit/bdd72df70e71c66549ec9f3fa2916cb36ac3eca7))
+
+
+### BREAKING CHANGES
+
+* a time difference below 0.3ns no longer hits a mean threshold in
+compare. Use --noise-floor-mean 0 to turn the floor off. The console and markdown
+tables have a new Error column when the reports have it.
+* compare exits with 3 on a threshold hit, before warnings, and
+--fail-on-threshold-hit (-ft) was removed. Short options can't be joined anymore.
+* a time threshold in compare is hit only when the difference is
+also significant (Mann-Whitney U, p < 0.05). See docs/breaking-changes.md.
+* Status is now NEW, BETTER, EQUAL, WORSE or REMOVED. See
+docs/breaking-changes.md.
+* both now add a warning, which exits with code 2 under
+--fail-on-warnings. See docs/breaking-changes.md.
+* kb, mb and gb thresholds are now 1024 based. See
+docs/breaking-changes.md.
+* ignored settings now add a warning, which exits with code 2
+under --fail-on-warnings. See docs/breaking-changes.md.
+* every job is now checked, and different results for the same
+benchmark and job exit with code 1. See docs/breaking-changes.md.
+* a report without benchmarks now exits with code 1. The other
+cases are new warnings, so they exit with code 2 with --fail-on-warnings, and
+in compare they take priority over threshold hits. Rules on parameterized
+benchmarks can produce new hits. See docs/breaking-changes.md.
+* in compare, any allocation growth from 0 B now hits a
+percentage threshold. In the JSON output, the zero side of a GC metric is 0
+instead of null, and its Status changes. See docs/breaking-changes.md.
+* a failed benchmark in the gate input or compare target now
+exits with code 1, even without --fail-on-threshold-hit. The JSON output has a
+new Failures field. See docs/breaking-changes.md.
+
 ## [1.8.2](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/compare/v1.8.1...v1.8.2) (2026-10-26)
 
 ## [1.8.1](https://github.com/TechNobre/PowerUtils.BenchmarkDotnet.Reporter/compare/v1.8.0...v1.8.1) (2026-10-03)
