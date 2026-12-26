@@ -165,6 +165,8 @@ jobs:
           /d:sonar.cs.analyzeRazorCode=false \
           /d:sonar.cs.analyzeGeneratedCode=false \
           /d:sonar.cs.file.suffixes=.cs \
+          /d:sonar.yaml.activate=false \
+          /d:sonar.json.activate=false \
           /d:sonar.githubactions.activate=true \
           /d:sonar.externalIssuesReportPaths="${{ github.workspace }}/mutations/reports/mutation-sonar.json" \
           /s:"$(pwd)/SonarQube.Analysis.xml"
