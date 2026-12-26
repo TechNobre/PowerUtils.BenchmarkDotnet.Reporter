@@ -135,24 +135,37 @@ public sealed class CompareValidator : ICompareValidator
                     continue;
                 }
 
-                // If the threshold is a percentage, the validation is done against the percentage difference;
-                // otherwise it's validated against the absolute difference
-                var exceeded = best.Value.IsPercentage
-                    // There is no percentage when the baseline is 0, and any growth is above every percentage
-                    ? metric.DiffPercentage > best.Value.Value || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 })
-                    : metric.Diff > best.Value.Value;
-
-                if(exceeded && _isAboveNoise(report, metric, comparison, noiseFloorMean))
+                if(_isExceeded(metric, best.Value, growthFromZeroHits) && _isAboveNoise(report, metric, comparison, noiseFloorMean))
                 {
-                    // The '*' pattern is the implicit catch-all (a bare, unscoped threshold value), so it's omitted from the message.
-                    var ruleSuffix = best.Value.Pattern == NamespacesUtils.WILDCARD.ToString()
-                        ? ""
-                        : $" (rule: {best.Value.Pattern})";
-
-                    report.HitThresholds.Add($"{label} threshold hit for '{BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job)}'{ruleSuffix}");
+                    report.HitThresholds.Add(_hitMessage(label, comparison, best.Value.Pattern));
                 }
             }
         }
+    }
+
+
+    // A percentage threshold is checked against the percentage difference, any other against the absolute one
+    private static bool _isExceeded(MetricComparison metric, ThresholdResolver.ResolvedThreshold threshold, bool growthFromZeroHits)
+    {
+        if(!threshold.IsPercentage)
+        {
+            return metric.Diff > threshold.Value;
+        }
+
+        // There is no percentage when the baseline is 0, and any growth is above every percentage
+        return metric.DiffPercentage > threshold.Value
+            || (growthFromZeroHits && metric is { Baseline: 0, Diff: > 0 });
+    }
+
+
+    private static string _hitMessage(string label, Comparison comparison, string pattern)
+    {
+        // The '*' pattern is the implicit catch-all (a bare, unscoped threshold value), so it's omitted from the message
+        var ruleSuffix = pattern == NamespacesUtils.WILDCARD.ToString()
+            ? ""
+            : $" (rule: {pattern})";
+
+        return $"{label} threshold hit for '{BenchmarkJobs.DisplayName(comparison.FullName, comparison.Job)}'{ruleSuffix}";
     }
 
 
