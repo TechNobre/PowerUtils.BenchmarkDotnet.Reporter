@@ -116,7 +116,7 @@ jobs:
     - name: "Publish report"
       run: cat $(find ${{ github.workspace }}/mutations/reports/* -name "*.md") > $GITHUB_STEP_SUMMARY
 
-    - name: "Build and analyze"
+    - name: "Run Sonar Scanner"
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Needed to get PR information, if any
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
