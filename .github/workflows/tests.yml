@@ -95,13 +95,31 @@ jobs:
         path: ${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/**/*
         if-no-files-found: error
 
-    # The check name is required by the rules of the main branch
-    - name: "Test Report"
+    # The same results are published twice, because each run of dorny/test-reporter writes to one
+    # place only, chosen by "use-actions-summary":
+    #   false -> a check run on the commit, listed in the pull request
+    #   true  -> the summary page of the workflow run (the default of the action)
+    # "success() || failure()" publishes passed and failed tests, but skips cancelled runs.
+    # The path doesn't include subfolders, because "merged" repeats the same tests.
+
+    - name: "Test Report as check"
       uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
       if: success() || failure()
       with:
-        name: "Test Summary"
-        path: "${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/*.trx" # Without subfolders, "merged" repeats the same tests
+        name: "Test Summary" # Required by the rules of the main branch: renaming it blocks every pull request
+        path: "${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/*.trx"
         reporter: dotnet-trx
         list-tests: 'all'
-        fail-on-empty: 'true'
+        fail-on-empty: 'true' # Without results no check is created, so fail with a visible error
+        use-actions-summary: 'false' # Creates the check
+
+    - name: "Test Report in the run summary"
+      uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
+      if: success() || failure()
+      with:
+        name: "Test Summary" # Title of the report, no check is created
+        path: "${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/*.trx"
+        reporter: dotnet-trx
+        list-tests: 'failed' # Keeps the page short, the check lists every test
+        fail-on-error: 'false' # The first step already fails when a test fails
+        fail-on-empty: 'false' # The first step already fails when there are no results
