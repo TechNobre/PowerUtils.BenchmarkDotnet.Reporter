@@ -64,7 +64,7 @@
                     end
                 ),
                 filePath: (
-                    ($repositoryRoot + "/") as $prefix
+                    ($repositoryRoot | sub("/+$"; "") | . + "/") as $prefix
                     # An empty root would give the prefix "/", which every Linux path starts with
                     | if $repositoryRoot != "" and ($file.key | startswith($prefix)) then
                         $file.key | ltrimstr($prefix)
