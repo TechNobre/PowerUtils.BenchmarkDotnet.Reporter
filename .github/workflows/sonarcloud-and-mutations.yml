@@ -83,32 +83,6 @@ jobs:
     - name: "Restore dependencies"
       run: dotnet restore
 
-    - name: "Create cache directory"
-      run: mkdir -p ~/.sonar/cache
-
-    - name: "Cache SonarCloud packages"
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-      with:
-        path: ~/.sonar/cache
-        key: ${{ runner.os }}-sonar-${{ hashFiles('**/*.csproj') }}
-        restore-keys: |
-          ${{ runner.os }}-sonar-
-          ${{ runner.os }}-
-
-    - name: "Cache SonarCloud scanner"
-      id: cache-sonar-scanner
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-      with:
-        path: ./.sonar/scanner
-        key: ${{ runner.os }}-sonar-scanner
-        restore-keys: ${{ runner.os }}-sonar-scanner
-
-    - name: "Install SonarCloud scanner"
-      if: steps.cache-sonar-scanner.outputs.cache-hit != 'true'
-      run: |
-        mkdir -p ./.sonar/scanner
-        dotnet tool update dotnet-sonarscanner --tool-path ./.sonar/scanner
-
     - name: "Run Stryker"
       working-directory: ${{ env.TEST_PROJECT_PATH }}
       env:
@@ -147,7 +121,7 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Needed to get PR information, if any
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: |
-        ./.sonar/scanner/dotnet-sonarscanner begin \
+        dotnet tool run dotnet-sonarscanner begin \
           /k:"${{ env.SONAR_PROJECT_KEY }}" \
           /o:"${{ env.SONAR_ORGANIZATION }}" \
           /d:sonar.token="$SONAR_TOKEN" \
@@ -166,4 +140,4 @@ jobs:
           /s:"$(pwd)/SonarQube.Analysis.xml"
         dotnet build -c Release --no-incremental
         dotnet test -c Release --no-restore --no-build --results-directory "${{ github.workspace }}/coverage-results" -- --report-trx --coverage --coverage-output-format xml
-        ./.sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+        dotnet tool run dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
