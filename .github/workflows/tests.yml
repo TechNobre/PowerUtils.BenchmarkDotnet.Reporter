@@ -36,9 +36,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: read
       checks: write
-      pull-requests: write
 
     steps:
     - name: "Checkout"
@@ -90,15 +88,6 @@ jobs:
         output: both
         thresholds: "10 30"
 
-    - name: "Add Coverage in PR Comment"
-      uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe
-      if: github.event_name == 'pull_request'
-      with:
-        header: coverage-report
-        hide_and_recreate: true
-        hide_classify: "OUTDATED"
-        path: code-coverage-results.md
-
     - name: "Upload Test Results"
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
@@ -106,17 +95,13 @@ jobs:
         path: ${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/**/*
         if-no-files-found: error
 
-    - name: "Publish Test Results"
-      uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525
-      if: always()
+    # The check name is required by the rules of the main branch
+    - name: "Test Report"
+      uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
+      if: success() || failure()
       with:
-        name: "Test Results"
-        path: "${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/**/*.trx"
+        name: "Test Summary"
+        path: "${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/*.trx" # Without subfolders, "merged" repeats the same tests
         reporter: dotnet-trx
-
-    - name: "Publish Test Summary"
-      uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f
-      if: always()
-      with:
-        check_name: "Test Summary"
-        files: "${{ github.workspace }}/${{ env.COVERAGE_REPORT_DIRECTORY }}/**/*.trx"
+        list-tests: 'all'
+        fail-on-empty: 'true'
