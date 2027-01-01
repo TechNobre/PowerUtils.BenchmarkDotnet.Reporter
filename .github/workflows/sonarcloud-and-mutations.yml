@@ -129,13 +129,6 @@ jobs:
           /d:sonar.cs.vscoveragexml.reportsPaths="${{ github.workspace }}/coverage-results/*.xml" \
           /d:sonar.cs.vstest.reportsPaths="${{ github.workspace }}/coverage-results/*.trx" \
           /d:sonar.projectBaseDir="$(pwd)" \
-          /d:sonar.scanner.scanAll=false \
-          /d:sonar.cs.analyzeRazorCode=false \
-          /d:sonar.cs.analyzeGeneratedCode=false \
-          /d:sonar.cs.file.suffixes=.cs \
-          /d:sonar.yaml.activate=false \
-          /d:sonar.json.activate=false \
-          /d:sonar.githubactions.activate=true \
           /d:sonar.externalIssuesReportPaths="${{ github.workspace }}/mutations/reports/mutation-sonar.json" \
           /s:"$(pwd)/SonarQube.Analysis.xml"
         dotnet build -c Release --no-incremental
